@@ -1,0 +1,699 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Cadastro|LEM/SPP</title>
+  {% include "partials/_favicon.html" %}
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'lem/css/styles.css' %}?v=3">
+</head>
+
+<body>
+
+  <div class="cad-page">
+
+<aside class="cad-side">
+      <span class="cad-ring" style="width:460px;height:460px;right:-200px;top:-150px" aria-hidden="true"></span>
+      <span class="cad-ring" style="width:300px;height:300px;right:-110px;top:-60px" aria-hidden="true"></span>
+      <span class="cad-sym" style="font-size:150px;right:30px;top:300px" aria-hidden="true">π</span>
+      <span class="cad-sym" style="font-size:120px;left:-14px;top:560px" aria-hidden="true">÷</span>
+      <span class="cad-sym" style="font-size:96px;right:56px;top:520px" aria-hidden="true">+</span>
+      <span class="cad-sym" style="font-size:80px;left:300px;top:150px" aria-hidden="true">%</span>
+
+      <div class="cad-brand">
+        <img class="cad-brand__lem" src="{% static 'assets/img/logo_horizontal.png' %}" alt="LEM - Laboratório de Ensino de Matemática">
+        <span class="cad-brand__div" aria-hidden="true"></span>
+        <img class="cad-brand__ifrn" src="{% static 'assets/img/logo_ifrn.png' %}" alt="IFRN - Instituto Federal do Rio Grande do Norte">
+      </div>
+
+      <div class="cad-hero">
+        <h2 class="cad-hero__title">
+          Conectando a comunidade acadêmica aos recursos que transformam o ensino da Matemática.
+        </h2>
+        <img class="cad-hero__img" src="{% static 'assets/img/cadastro_ilustracao.png' %}" alt="Professora e crianças aprendendo Matemática com materiais manipuláveis">
+      </div>
+    </aside>
+
+    <!-- ===== LADO DIREITO (rola) ===== -->
+    <main class="cad-main">
+      <div class="cad-form">
+
+        <header>
+          <h1 class="cad-title">Seja bem-vindo(a)!</h1>
+          <p class="cad-subtitle"> Cadastro exclusivo para professores.</p>
+          <p class="cad-hint">
+            Já tem uma conta do LEM?
+            <a href="{% url 'usuarios:login' %}" class="cad-link">Entrar</a>
+          </p>
+        </header>
+
+        <!-- MENSAGENS DE ERRO/SUCESSO -->
+        {% include 'partials/_messages.html' %}
+
+        <form id="form-cadastro" method="POST" action="{% url 'usuarios:cadastro' %}" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <!-- DADOS PESSOAIS -->
+          <section class="cad-card">
+            <h3 class="cad-card__title">
+              <span class="cad-ico"><i class="bi bi-person-fill"></i></span>
+              Dados pessoais
+            </h3>
+
+            <div class="cad-field">
+              <label for="id_nome">Nome<span class="cad-req">*</span></label>
+              <input class="cad-input" type="text" id="id_nome" name="first_name" required autocomplete="given-name" value="{{ form.first_name.value|default:'' }}">
+            </div>
+
+            <div class="cad-field">
+              <label for="id_sobrenome">Sobrenome<span class="cad-req">*</span></label>
+              <input class="cad-input" type="text" id="id_sobrenome" name="last_name" required autocomplete="family-name" value="{{ form.last_name.value|default:'' }}">
+            </div>
+
+            <div class="cad-field">
+              <label for="id_cpf">CPF<span class="cad-req">*</span></label>
+              <input class="cad-input" type="text" id="id_cpf" name="cpf" required maxlength="14" placeholder="000.000.000-00" inputmode="numeric" value="{{ form.cpf.value|default:'' }}">
+            </div>
+
+            <div class="cad-field">
+              <label for="id_email">E-mail<span class="cad-req">*</span></label>
+              <input class="cad-input" type="email" id="id_email" name="email" required autocomplete="email" placeholder="nome@exemplo.com" value="{{ form.email.value|default:'' }}">
+              <small id="erro_email" class="cad-erro"></small>
+            </div>
+          </section>
+          
+          <!-- VÍNCULO PROFISSIONAL -->
+          <section class="cad-card">
+              <h3 class="cad-card__title">
+                  <span class="cad-ico">
+                      <i class="bi bi-briefcase-fill"></i>
+                  </span>
+                  Vínculo profissional
+              </h3>
+
+              <p class="cad-card__desc">
+                  Informe todas as instituições de ensino em que você atua atualmente.
+                  Separe as instituições por vírgula.
+              </p>
+
+              <div class="cad-field" id="campo-instituicoes">
+                  <label for="id_vinculos_profissionais_texto">
+                      Instituição(ões) onde trabalha
+                      <span class="cad-req">*</span>
+                  </label>
+
+                  <input
+                      class="cad-input"
+                      type="text"
+                      id="id_vinculos_profissionais_texto"
+                      name="vinculos_profissionais_texto"
+                      placeholder="Digite o nome da instituição"
+                      autocomplete="off"
+                      value="{{ form.vinculos_profissionais_texto.value|default:'' }}"
+                  >
+
+                  <div id="sugestoes-instituicoes" class="cad-sugestoes" hidden>
+                      {% for escola in escolas %}
+                          <button
+                              type="button"
+                              class="cad-sugestao"
+                              data-nome="{{ escola.nome }}"
+                              data-cidade="{{ escola.cidade_escola }}"
+                          >
+                              {{ escola.nome }} — {{ escola.cidade_escola }}
+                          </button>
+                      {% endfor %}
+                  </div>
+
+                  <small class="cad-erro">
+                      {{ form.vinculos_profissionais_texto.errors.0 }}
+                  </small>
+
+                  <small class="cad-erro" id="erro-instituicoes"></small>
+              </div>
+
+              <!-- Cidades das instituições ainda não cadastradas -->
+              <div id="cidades-instituicoes"></div>
+
+              <!-- Campo oculto que enviará as cidades ao Django -->
+              <input
+                  type="hidden"
+                  name="instituicoes_cidades"
+                  id="id_instituicoes_cidades"
+                  value="{{ form.instituicoes_cidades.value|default:'{}' }}"
+              >
+
+              <p class="combo-dica">
+                  Para adicionar uma instituição não cadastrada, digite o nome e pressione Enter.
+                  Depois, informe a cidade.
+              </p>
+
+              <!-- HISTÓRICO ESCOLAR: mantenha apenas este bloco -->
+              <div class="cad-upload" id="campo-historico" hidden>
+                  <span class="cad-upload__titulo" id="titulo-historico">
+                      Histórico de uma das escolas
+                      <span class="cad-req">*</span>
+                  </span>
+
+                  <input
+                      class="cad-upload__input"
+                      type="file"
+                      id="id_historico_escola"
+                      name="historico_escola"
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      aria-labelledby="titulo-historico"
+                  >
+
+                  <label class="cad-upload__box" for="id_historico_escola">
+                      <span class="cad-upload__ico">
+                          <i class="bi bi-cloud-arrow-up"></i>
+                      </span>
+
+                      <span class="cad-upload__txt">
+                          <strong id="upload-nome">
+                              Clique para anexar o arquivo
+                          </strong>
+                          <small>PDF, JPG ou PNG, até 5 MB</small>
+                      </span>
+
+                      <span class="cad-upload__trocar">Escolher</span>
+                  </label>
+
+                  <small class="cad-erro" id="erro_historico">
+                      {{ form.historico_escola.errors.0 }}
+                  </small>
+              </div>
+          </section>
+
+          <!-- SEGURANÇA -->
+          <section class="cad-card">
+            <h3 class="cad-card__title">
+              <span class="cad-ico"><i class="bi bi-lock-fill"></i></span>
+              Segurança
+            </h3>
+
+            <p class="cad-card__desc">
+              Sua conta está quase pronta. Crie sua senha.
+            </p>
+
+            <div class="cad-field">
+              <label for="id_senha">Senha</label>
+              <div class="cad-pass">
+                <input class="cad-input" type="password" id="id_senha" name="password1" required minlength="6" autocomplete="new-password">
+                <button type="button" class="cad-eye" data-target="id_senha" aria-label="Mostrar senha">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <small class="cad-erro">{{ form.password1.errors.0 }}</small>
+
+              <ul class="cad-regras" id="regras-senha">
+                <li data-regra="tamanho"><i class="bi bi-circle"></i>Mínimo de 6 caracteres</li>
+                <li data-regra="maiuscula"><i class="bi bi-circle"></i>Maiúscula (A-Z)</li>
+                <li data-regra="especial"><i class="bi bi-circle"></i>Caractere especial</li>
+                <li data-regra="numero"><i class="bi bi-circle"></i>Número</li>
+              </ul>
+            </div>
+
+            <div class="cad-field">
+              <label for="id_confirmar_senha">Confirme sua senha</label>
+              <div class="cad-pass">
+                <input class="cad-input" type="password" id="id_confirmar_senha" name="password2" required autocomplete="new-password">
+                <button type="button" class="cad-eye" data-target="id_confirmar_senha" aria-label="Mostrar senha">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <small class="cad-erro">{{ form.password2.errors.0 }}</small>
+            </div>
+          </section>
+
+          <!-- BOTÃO -->
+          <button type="submit" class="cad-btn">
+            Cadastrar <i class="bi bi-arrow-right"></i>
+          </button>
+
+          <p class="cad-foot">
+            Ao se cadastrar, você poderá solicitar empréstimos e agendar visitas ao LEM.
+          </p>
+        </form>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+  // ---------- Máscara do CPF ----------
+  const cpfInput = document.getElementById('id_cpf');
+
+  cpfInput.addEventListener('input', function () {
+    let v = this.value.replace(/\D/g, '').slice(0, 11);
+    v = v.replace(/(\d{3})(\d)/, '$1.$2')
+         .replace(/(\d{3})(\d)/, '$1.$2')
+         .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+    this.value = v;
+  });
+
+  // ---------- Validação do e-mail ----------
+  const emailInput = document.getElementById('id_email');
+  const emailErro = document.getElementById('erro_email');
+
+  function validarEmail() {
+    const v = emailInput.value.trim();
+    let msg = '';
+
+    if (!v) {
+      msg = 'Informe seu e-mail.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+      msg = 'Digite um e-mail válido, por exemplo: nome@exemplo.com';
+    }
+
+    emailInput.setCustomValidity(msg);
+    emailErro.textContent = msg;
+    return !msg;
+  }
+
+  emailInput.addEventListener('blur', validarEmail);
+  emailInput.addEventListener('input', function () {
+    if (emailErro.textContent) validarEmail();
+  });
+
+  // ---------- Mostrar / ocultar senha ----------
+  document.querySelectorAll('.cad-eye').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const input = document.getElementById(btn.dataset.target);
+      const icone = btn.querySelector('i');
+      const mostrar = input.type === 'password';
+
+      input.type = mostrar ? 'text' : 'password';
+      icone.classList.toggle('bi-eye', !mostrar);
+      icone.classList.toggle('bi-eye-slash', mostrar);
+      btn.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+    });
+  });
+
+  // ---------- Requisitos da senha (feedback visual) ----------
+  const senhaInput = document.getElementById('id_senha');
+  const regras = {
+    tamanho:   function (s) { return s.length >= 6; },
+    maiuscula: function (s) { return /[A-Z]/.test(s); },
+    especial:  function (s) { return /[^A-Za-z0-9]/.test(s); },
+    numero:    function (s) { return /\d/.test(s); }
+  };
+
+  function atualizarRegras() {
+    const s = senhaInput.value;
+    document.querySelectorAll('#regras-senha li').forEach(function (li) {
+      const ok = regras[li.dataset.regra](s);
+      const icone = li.querySelector('i');
+      li.classList.toggle('ok', ok);
+      icone.classList.toggle('bi-check-circle-fill', ok);
+      icone.classList.toggle('bi-circle', !ok);
+    });
+  }
+
+  senhaInput.addEventListener('input', atualizarRegras);
+  atualizarRegras();
+
+  </script>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+      const campo = document.getElementById('id_vinculos_profissionais_texto');
+      const sugestoes = document.getElementById('sugestoes-instituicoes');
+      const containerCidades = document.getElementById('cidades-instituicoes');
+      const campoCidades = document.getElementById('id_instituicoes_cidades');
+      const formulario = document.getElementById('form-cadastro');
+
+      if (!campo || !sugestoes || !containerCidades || !campoCidades) {
+          return;
+      }
+
+      const opcoes = Array.from(
+          sugestoes.querySelectorAll('.cad-sugestao')
+      );
+
+      function normalizar(texto) {
+          return texto
+              .trim()
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '')
+              .toLowerCase();
+      }
+
+      function obterNomes() {
+          return campo.value
+              .split(',')
+              .map(nome => nome.trim())
+              .filter(Boolean);
+      }
+
+      function encontrarInstituicao(nome) {
+          return opcoes.find(opcao =>
+              normalizar(opcao.dataset.nome) === normalizar(nome)
+          ) || null;
+      }
+
+      function atualizarCidades() {
+          const cidades = {};
+
+          containerCidades.querySelectorAll('[data-cidade-instituicao]').forEach(input => {
+              const nome = input.dataset.cidadeInstituicao;
+              cidades[nome] = input.value.trim();
+          });
+
+          campoCidades.value = JSON.stringify(cidades);
+      }
+
+      function criarCampoCidade(nome, valor = '') {
+          const existente = Array.from(
+              containerCidades.querySelectorAll('[data-cidade-instituicao]')
+          ).find(input =>
+              normalizar(input.dataset.cidadeInstituicao) === normalizar(nome)
+          );
+
+          if (existente) return;
+
+          const grupo = document.createElement('div');
+          grupo.className = 'cad-cidade-instituicao';
+
+          const label = document.createElement('label');
+          label.textContent = 'Cidade da instituição: ' + nome;
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'cad-input';
+          input.placeholder = 'Digite a cidade';
+          input.required = true;
+          input.value = valor;
+          input.dataset.cidadeInstituicao = nome;
+
+          input.addEventListener('input', atualizarCidades);
+
+          grupo.appendChild(label);
+          grupo.appendChild(input);
+          containerCidades.appendChild(grupo);
+
+          atualizarCidades();
+      }
+
+      function removerCamposDeCidadesDesnecessarios() {
+          const nomes = obterNomes().map(normalizar);
+
+          containerCidades.querySelectorAll('.cad-cidade-instituicao').forEach(grupo => {
+              const input = grupo.querySelector('[data-cidade-instituicao]');
+
+              if (!input || !nomes.includes(normalizar(input.dataset.cidadeInstituicao))) {
+                  grupo.remove();
+              }
+          });
+
+          atualizarCidades();
+      }
+
+      function esconderSugestoes() {
+          sugestoes.hidden = true;
+          opcoes.forEach(opcao => {
+              opcao.hidden = false;
+          });
+      }
+
+      function mostrarSugestoes() {
+          const partes = campo.value.split(',');
+          const termo = partes[partes.length - 1].trim();
+
+          if (!termo) {
+              esconderSugestoes();
+              return;
+          }
+
+          let quantidade = 0;
+
+          opcoes.forEach(opcao => {
+              const nome = opcao.dataset.nome || '';
+              const corresponde = normalizar(nome).includes(normalizar(termo));
+
+              opcao.hidden = !corresponde;
+
+              if (corresponde) quantidade++;
+          });
+
+          sugestoes.hidden = quantidade === 0;
+      }
+
+      function adicionarInstituicao(nome, instituicaoCadastrada = null) {
+          nome = nome.trim();
+
+          if (!nome) return;
+
+          const nomesAtuais = obterNomes();
+
+          const duplicada = nomesAtuais.some(item =>
+              normalizar(item) === normalizar(nome)
+          );
+
+          if (duplicada) {
+              campo.value = nomesAtuais.join(', ') + ', ';
+              esconderSugestoes();
+              campo.focus();
+              return;
+          }
+
+          const nomeFinal = instituicaoCadastrada
+              ? instituicaoCadastrada.dataset.nome
+              : nome;
+
+          const partes = campo.value.split(',');
+          partes.pop();
+
+          const anteriores = partes
+              .map(item => item.trim())
+              .filter(Boolean);
+
+          anteriores.push(nomeFinal);
+
+          campo.value = anteriores.join(', ') + ', ';
+
+          if (!instituicaoCadastrada) {
+              criarCampoCidade(nomeFinal);
+          }
+
+          esconderSugestoes();
+          removerCamposDeCidadesDesnecessarios();
+          atualizarCidades();
+          atualizarHistorico();
+          campo.focus();
+      }
+
+      function processarInstituicao(nome) {
+          nome = nome.trim();
+
+          if (!nome) return;
+
+          const cadastrada = encontrarInstituicao(nome);
+
+          // Se já existe no banco, não precisa informar cidade.
+          if (cadastrada) {
+              const grupos = containerCidades.querySelectorAll(
+                  '.cad-cidade-instituicao'
+              );
+
+              grupos.forEach(grupo => {
+                  const input = grupo.querySelector(
+                      '[data-cidade-instituicao]'
+                  );
+
+                  if (
+                      input &&
+                      normalizar(input.dataset.cidadeInstituicao) === normalizar(nome)
+                  ) {
+                      grupo.remove();
+                  }
+              });
+
+              atualizarCidades();
+              return;
+          }
+
+          // Se não existe, cria o campo de cidade.
+          criarCampoCidade(nome);
+      }
+
+      function confirmarTextoAtual() {
+          const partes = campo.value.split(',');
+          const nome = partes[partes.length - 1].trim();
+
+          if (!nome) return;
+
+          const cadastrada = encontrarInstituicao(nome);
+
+          adicionarInstituicao(nome, cadastrada || null);
+      }
+
+      opcoes.forEach(opcao => {
+          opcao.addEventListener('click', function () {
+              adicionarInstituicao(this.dataset.nome, this);
+          });
+      });
+
+      campo.addEventListener('input', function () {
+          mostrarSugestoes();
+          atualizarHistorico();
+
+          const partes = campo.value.split(',');
+
+          // Todas as partes anteriores à última foram finalizadas com vírgula.
+          partes.slice(0, -1).forEach(function (nome) {
+              processarInstituicao(nome);
+          });
+
+          atualizarCidades();
+      });
+
+      campo.addEventListener('keydown', function (evento) {
+          if (evento.key === 'Enter') {
+              evento.preventDefault();
+              evento.stopPropagation();
+
+              const partes = campo.value.split(',');
+              const nome = partes[partes.length - 1].trim();
+
+              if (!nome) return;
+
+              processarInstituicao(nome);
+
+              // Finaliza a instituição e deixa espaço para a próxima.
+              campo.value = campo.value.trimEnd() + ', ';
+
+              esconderSugestoes();
+              atualizarCidades();
+              atualizarHistorico();
+
+              campo.focus();
+          }
+
+          if (evento.key === 'Escape') {
+              esconderSugestoes();
+          }
+      });
+
+      document.addEventListener('click', function (evento) {
+          if (
+              !sugestoes.contains(evento.target) &&
+              evento.target !== campo
+          ) {
+              esconderSugestoes();
+          }
+      });
+
+      function atualizarHistorico() {
+          const bloco = document.getElementById('campo-historico');
+          const arquivo = document.getElementById('id_historico_escola');
+
+          if (!bloco || !arquivo) return;
+
+          const temInstituicao = obterNomes().length > 0;
+
+          bloco.hidden = !temInstituicao;
+          arquivo.required = temInstituicao;
+      }
+
+      // Recupera as cidades caso o formulário volte com erros.
+      try {
+          const cidadesSalvas = JSON.parse(campoCidades.value || '{}');
+
+          Object.entries(cidadesSalvas).forEach(([nome, cidade]) => {
+              criarCampoCidade(nome, cidade);
+          });
+      } catch (erro) {
+          campoCidades.value = '{}';
+      }
+
+      // Se o formulário for enviado com um nome ainda não confirmado,
+      // confirma esse nome e cria o campo de cidade correspondente.
+      if (formulario) {
+        formulario.addEventListener('submit', function (evento) {
+            const nomes = obterNomes();
+            let criouCampo = false;
+
+            nomes.forEach(function (nome) {
+                const instituicaoCadastrada = encontrarInstituicao(nome);
+
+                // Se não estiver cadastrada, precisa informar a cidade.
+                if (!instituicaoCadastrada) {
+                    const quantidadeAntes = containerCidades.children.length;
+
+                    criarCampoCidade(nome);
+
+                    if (containerCidades.children.length > quantidadeAntes) {
+                        criouCampo = true;
+                    }
+                }
+            });
+
+            atualizarCidades();
+
+            // Dá tempo para a pessoa preencher as cidades que faltam.
+            if (criouCampo) {
+                evento.preventDefault();
+
+                const primeiroCampoVazio = containerCidades.querySelector(
+                    '[data-cidade-instituicao]:invalid'
+                );
+
+                if (primeiroCampoVazio) {
+                    primeiroCampoVazio.focus();
+                }
+            }
+        });
+    }
+
+      const arquivo = document.getElementById('id_historico_escola');
+      const nomeArquivo = document.getElementById('upload-nome');
+      const erroArquivo = document.getElementById('erro_historico');
+
+      if (arquivo) {
+          arquivo.addEventListener('change', function () {
+              if (erroArquivo) erroArquivo.textContent = '';
+
+              const selecionado = this.files[0];
+
+              if (!selecionado) return;
+
+              const extensaoValida = /\.(pdf|jpg|jpeg|png)$/i.test(selecionado.name);
+              const tamanhoValido = selecionado.size <= 5 * 1024 * 1024;
+
+              if (!extensaoValida || !tamanhoValido) {
+                  if (erroArquivo) {
+                      erroArquivo.textContent = !extensaoValida
+                          ? 'Envie um arquivo PDF, JPG ou PNG.'
+                          : 'O arquivo pode ter no máximo 5 MB.';
+                  }
+
+                  this.value = '';
+
+                  if (nomeArquivo) {
+                      nomeArquivo.textContent = 'Clique para anexar o arquivo';
+                  }
+
+                  return;
+              }
+
+              if (nomeArquivo) {
+                  nomeArquivo.textContent = selecionado.name;
+              }
+          });
+      }
+
+      atualizarHistorico();
+      mostrarSugestoes();
+  });
+  </script>
+
+</body>
+</html>

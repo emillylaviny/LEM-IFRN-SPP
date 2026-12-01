@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perguntas Frequentes</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+:root {
+  --lem-bg: #f5f9f7;
+  --lem-surface: #ffffff;
+  --lem-ink: #14261e;
+  --lem-muted: #5b6b64;
+  --lem-primary: #0b7a55;
+  --lem-primary-dark: #086444;
+  --lem-border: #dfe7e3;
+  --lem-head-bg: #eef4f1;
+  --lem-draft-bg: #e9f0ed;
+  --lem-draft-fg: #4b5d55;
+  --lem-pub-bg: #e6f5ec;
+  --lem-pub-fg: #1c8a5a;
+  --lem-pub-border: #b9e0c9;
+  --lem-danger: #d6293e;
+}
+
+body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--lem-bg);
+  color: var(--lem-ink);
+  min-height: 100vh;
+  border-left: 2px solid #0f3d2c;
+}
+
+.page { padding: 10px; }
+
+/* Cabeçalho */
+.page-title { font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; margin: 0; }
+.page-subtitle { font-size: .875rem; color: var(--lem-muted); margin: .25rem 0 0; }
+
+.btn-lem {
+  --bs-btn-bg: var(--lem-primary);
+  --bs-btn-border-color: var(--lem-primary);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-bg: var(--lem-primary-dark);
+  --bs-btn-hover-border-color: var(--lem-primary-dark);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: var(--lem-primary-dark);
+  --bs-btn-active-border-color: var(--lem-primary-dark);
+  --bs-btn-focus-shadow-rgb: 11, 122, 85;
+  margin: 1.25rem 0 1.5rem;
+  padding: .5rem .75rem;
+  font-size: .9375rem;
+  font-weight: 500;
+  border-radius: .6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .85rem;
+}
+.btn-lem .bi { font-size: 1.1rem; }
+
+/* Cartão principal */
+.panel {
+  background: var(--lem-surface);
+  border: 1px solid var(--lem-border);
+  border-radius: 1.25rem;
+  padding: 1.25rem 1.25rem 1.1rem;
+  box-shadow: 0 1px 3px rgba(20, 38, 30, .05);
+}
+
+/* Filtros */
+.filter-control {
+  border: 1px solid var(--lem-border);
+  border-radius: .75rem;
+  height: 2.6rem;
+  font-size: .9rem;
+  color: var(--lem-ink);
+  background-color: #fff;
+}
+.filter-control:focus {
+  border-color: var(--lem-primary);
+  box-shadow: 0 0 0 .2rem rgba(11, 122, 85, .15);
+}
+.search-box { position: relative; }
+.search-box .bi {
+  position: absolute; left: .9rem; top: 50%;
+  transform: translateY(-50%); color: var(--lem-muted);
+}
+.search-box .form-control { padding-left: 2.6rem; }
+.search-box .form-control::placeholder { color: #6f7f78; }
+.filter-select { width: 9.5rem; }
+
+/* Tabela */
+.table-wrap {
+  margin-top: 1rem;
+  border: 1px solid var(--lem-border);
+  border-radius: .9rem;
+  overflow: hidden;
+}
+.faq-table { margin: 0; --bs-table-bg: transparent; font-size: .9rem; }
+.faq-table thead th {
+  background: var(--lem-head-bg);
+  color: var(--lem-muted);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  padding: .8rem 1rem;
+  border-bottom: 1px solid var(--lem-border);
+}
+.faq-table tbody td {
+  padding: 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--lem-border);
+}
+.faq-table tbody tr:last-child td { border-bottom: 0; }
+.faq-table tbody tr:hover { background: #fafcfb; }
+
+.question-toggle {
+  display: inline-flex; align-items: center; gap: .65rem;
+  padding: 0; border: 0; background: none;
+  color: var(--lem-ink); font: inherit; text-align: left;
+}
+.question-toggle .bi { font-size: .8rem; transition: transform .2s ease; }
+.question-toggle[aria-expanded="true"] .bi { transform: rotate(180deg); }
+.answer { padding: .5rem 0 0 1.45rem; color: var(--lem-muted); font-size: .85rem; }
+
+/* Selo de situação */
+.status-badge {
+  display: inline-block;
+  padding: .15rem .65rem;
+  font-size: .72rem;
+  font-weight: 500;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+.status-draft { background: var(--lem-draft-bg); color: var(--lem-draft-fg); border-color: #d5dfda; }
+.status-published { background: var(--lem-pub-bg); color: var(--lem-pub-fg); border-color: var(--lem-pub-border); }
+
+/* Ações */
+.col-actions { text-align: right; }
+.action-btn {
+  border: 0; background: none; padding: .25rem .4rem;
+  color: var(--lem-ink); font-size: 1.05rem; line-height: 1;
+  border-radius: .4rem;
+}
+.action-btn:hover { background: #eef4f1; }
+.action-btn:focus-visible { outline: 2px solid var(--lem-primary); outline-offset: 1px; }
+.action-btn.danger { color: var(--lem-danger); }
+.action-btn.danger:hover { background: #fdecee; }
+
+/* Rodapé / paginação */
+.panel-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 1.1rem; padding-top: 1rem;
+  border-top: 1px solid var(--lem-border);
+  font-size: .75rem; color: var(--lem-muted);
+}
+.btn-page {
+  --bs-btn-color: var(--lem-muted);
+  --bs-btn-border-color: var(--lem-border);
+  --bs-btn-disabled-color: #9aa8a1;
+  --bs-btn-disabled-border-color: var(--lem-border);
+  --bs-btn-disabled-bg: #fff;
+  --bs-btn-disabled-opacity: 1;
+  font-size: .78rem;
+  padding: .45rem .95rem;
+  border-radius: .6rem;
+}
+
+@media (max-width: 767.98px) {
+  .filter-select { width: 100%; }
+  .col-date { display: none; }
+}
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <!-- Cabeçalho -->
+    <header class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+      <div>
+        <h1 class="page-title">Perguntas Frequentes</h1>
+          <p class="page-subtitle">
+            Gerencie as perguntas e respostas exibidas aos usuários.
+            Total de registros: {{ faqs|length }}.
+          </p>     
+      </div>
+      <button type="button"
+              class="btn btn-lem"
+              data-bs-toggle="modal"
+              data-bs-target="#modalNovaFaq">
+        <i class="bi bi-plus-lg"></i>
+        Nova pergunta
+      </button>
+  
+    </header>
+
+
+    <!-- Painel -->
+    <section class="panel">
+      <div class="row g-3">
+        <div class="col">
+          <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="search" class="form-control filter-control" placeholder="Pesquisar por pergunta ou resposta" aria-label="Pesquisar">
+          </div>
+        </div>
+        <div class="col-auto">
+          <select class="form-select filter-control filter-select" aria-label="Filtrar por situação">
+            <option selected>Todas</option>
+            <option>Publicadas</option>
+            <option>Rascunhos</option>
+          </select>
+        </div>
+        <div class="col-auto">
+          <select class="form-select filter-control filter-select" aria-label="Ordenar">
+            <option selected>Mais recentes</option>
+            <option>Mais antigas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table faq-table align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Pergunta</th>
+              <th scope="col">Situação</th>
+              <th scope="col" class="col-date">Atualizada em</th>
+              <th scope="col" class="col-actions">Ações</th>
+            </tr>
+          </thead>
+          
+          <tbody id="faqTableBody">
+            {% for faq in faqs %}
+            <tr data-status="{% if faq.ativa %}publicada{% else %}rascunho{% endif %}"
+                data-search="{{ faq.pergunta|lower }} {{ faq.resposta|lower }}">
+              <td>
+                <span class="fw-medium">{{ faq.pergunta }}</span>
+              </td>
+
+              <td>
+                {% if faq.ativa %}
+                  <span class="status-badge status-published">Publicada</span>
+                {% else %}
+                  <span class="status-badge status-draft">Rascunho</span>
+                {% endif %}
+              </td>
+
+              <td class="col-date">{{ faq.atualizada_em }}</td>
+
+              <td class="col-actions text-nowrap">
+                <!-- Visualizar -->
+                <button type="button"
+                        class="action-btn"
+                        title="Visualizar"
+                        aria-label="Visualizar pergunta"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalVerFaq{{ faq.id }}">
+                  <i class="bi bi-eye"></i>
+                </button>
+
+                <!-- Editar -->
+                <button type="button"
+                        class="action-btn"
+                        title="Editar"
+                        aria-label="Editar pergunta"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalEditarFaq{{ faq.id }}">
+                  <i class="bi bi-pencil"></i>
+                </button>
+
+                <!-- Excluir -->
+                <button type="button"
+                        class="action-btn danger"
+                        title="Excluir"
+                        aria-label="Excluir pergunta"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalExcluirFaq{{ faq.id }}">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </td>
+            </tr>
+
+            {% empty %}
+            <tr>
+              <td colspan="4" class="text-center py-4 text-secondary">
+                Nenhuma pergunta cadastrada.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+
+        </table>
+      </div>
+
+      <footer class="panel-footer">
+        <div class="pagination c-danger">
+            <span class="step-links">
+
+                {% if faqs.has_previous %}
+                    <a href="{% url 'dashboard:faqs' %}?pagina=1">&laquo; Início</a>
+                    <a href="{% url 'dashboard:faqs' %}?pagina={{ faqs.previous_page_number }}">Anterior</a>
+                {% endif %}
+
+                <span class="current">
+                    Página {{ faqs.number }} de {{ faqs.paginator.num_pages }}.
+                </span>
+            </span>
+        </div>
+        <div>
+                {% if faqs.has_next %}
+                    <a href="{% url 'dashboard:faqs' %}?pagina={{ faqs.next_page_number }}">Próxima</a>
+                    <a href="{% url 'dashboard:faqs' %}?pagina={{ faqs.paginator.num_pages }}">Última &raquo;</a>
+                {% endif %}
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Modal de cadastro -->
+  <div class="modal fade" id="modalNovaFaq" tabindex="-1"
+      aria-labelledby="tituloNovaFaq" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <form method="post" action="{% url 'dashboard:faq-criar' %}">
+          {% csrf_token %}
+
+          <div class="modal-header">
+            <h5 class="modal-title" id="tituloNovaFaq">
+              Nova pergunta frequente
+            </h5>
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="modal" aria-label="Fechar"></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="novaPergunta" class="form-label">Pergunta</label>
+              <input type="text" class="form-control"
+                    id="novaPergunta" name="pergunta" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="novaResposta" class="form-label">Resposta</label>
+              <textarea class="form-control" id="novaResposta"
+                        name="resposta" rows="5" required></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label for="novaOrdem" class="form-label">
+                Ordem de exibição
+              </label>
+              <input type="number" class="form-control"
+                    id="novaOrdem" name="ordem" value="1" min="0" required>
+            </div>
+
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox"
+                    id="novaAtiva" name="ativa" value="on">
+              <label class="form-check-label" for="novaAtiva">
+                Publicar pergunta
+              </label>
+              <div class="form-text">
+                Se desmarcada, a pergunta ficará como rascunho.
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary"
+                    data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-lem">Salvar pergunta</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+  {% for faq in faqs %}
+
+  <!-- Modal de visualização (READ) -->
+  <div class="modal fade" id="modalVerFaq{{ faq.id }}" tabindex="-1"
+      aria-labelledby="tituloVerFaq{{ faq.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="tituloVerFaq{{ faq.id }}">
+            Detalhes da pergunta
+          </h5>
+          <button type="button" class="btn-close"
+                  data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+
+        <div class="modal-body">
+          <p class="text-secondary small mb-1">PERGUNTA</p>
+          <p class="fw-semibold">{{ faq.pergunta }}</p>
+
+          <hr>
+
+          <p class="text-secondary small mb-1">RESPOSTA</p>
+          <p class="text-break">{{ faq.resposta|linebreaksbr }}</p>
+
+          <hr>
+
+          <p class="mb-2">
+            <strong>Status:</strong>
+            {% if faq.ativa %}
+              <span class="status-badge status-published">Publicada</span>
+            {% else %}
+              <span class="status-badge status-draft">Rascunho</span>
+            {% endif %}
+          </p>
+
+          <p class="mb-0">
+            <strong>Ordem de exibição:</strong> {{ faq.ordem }}
+          </p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary"
+                  data-bs-dismiss="modal">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal de edição (UPDATE) -->
+  <div class="modal fade" id="modalEditarFaq{{ faq.id }}" tabindex="-1"
+      aria-labelledby="tituloEditarFaq{{ faq.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <form method="post" action="{% url 'dashboard:faq-editar' faq.id %}">
+          {% csrf_token %}
+
+          <div class="modal-header">
+            <h5 class="modal-title" id="tituloEditarFaq{{ faq.id }}">
+              Editar pergunta
+            </h5>
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="modal" aria-label="Fechar"></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="pergunta{{ faq.id }}" class="form-label">
+                Pergunta
+              </label>
+              <input type="text" class="form-control"
+                    id="pergunta{{ faq.id }}" name="pergunta"
+                    value="{{ faq.pergunta }}" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="resposta{{ faq.id }}" class="form-label">
+                Resposta
+              </label>
+              <textarea class="form-control"
+                        id="resposta{{ faq.id }}" name="resposta"
+                        rows="5" required>{{ faq.resposta }}</textarea>
+            </div>
+
+            <div class="mb-3">
+              <label for="ordem{{ faq.id }}" class="form-label">
+                Ordem de exibição
+              </label>
+              <input type="number" class="form-control"
+                    id="ordem{{ faq.id }}" name="ordem"
+                    value="{{ faq.ordem }}" min="0" required>
+            </div>
+
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox"
+                    id="ativa{{ faq.id }}" name="ativa" value="on"
+                    {% if faq.ativa %}checked{% endif %}>
+              <label class="form-check-label" for="ativa{{ faq.id }}">
+                Publicar pergunta
+              </label>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary"
+                    data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-lem">
+              Salvar alterações
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal de confirmação de exclusão (DELETE) -->
+  <div class="modal fade" id="modalExcluirFaq{{ faq.id }}" tabindex="-1"
+      aria-labelledby="tituloExcluirFaq{{ faq.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form method="post" action="{% url 'dashboard:faq-remover' faq.id %}">
+          {% csrf_token %}
+
+          <div class="modal-header">
+            <h5 class="modal-title" id="tituloExcluirFaq{{ faq.id }}">
+              Excluir pergunta
+            </h5>
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="modal" aria-label="Fechar"></button>
+          </div>
+
+          <div class="modal-body">
+            Tem certeza de que deseja excluir esta pergunta?
+            <p class="fw-semibold mt-2 mb-0">{{ faq.pergunta }}</p>
+            <p class="text-danger small mt-2 mb-0">
+              Essa ação não pode ser desfeita.
+            </p>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary"
+                    data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-danger">
+              Confirmar exclusão
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {% endfor %}
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const campoPesquisa = document.querySelector(
+      'input[aria-label="Pesquisar"]'
+    );
+    const filtroStatus = document.querySelector(
+      'select[aria-label="Filtrar por situação"]'
+    );
+    const filtroOrdem = document.querySelector(
+      'select[aria-label="Ordenar"]'
+    );
+    const corpoTabela = document.getElementById("faqTableBody");
+
+    function filtrarFAQs() {
+      const termo = campoPesquisa.value.toLocaleLowerCase("pt-BR").trim();
+      const status = filtroStatus.value;
+      const linhas = Array.from(corpoTabela.querySelectorAll("tr[data-status]"));
+
+      linhas.forEach(function (linha) {
+        const texto = linha.dataset.search || "";
+        const situacao = linha.dataset.status;
+
+        const correspondeTexto = texto.includes(termo);
+        const correspondeStatus =
+          status === "Todas" ||
+          (status === "Publicadas" && situacao === "publicada") ||
+          (status === "Rascunhos" && situacao === "rascunho");
+
+        linha.hidden = !(correspondeTexto && correspondeStatus);
+      });
+
+      const visiveis = linhas.filter(linha => !linha.hidden);
+
+      if (filtroOrdem.value === "Mais antigas") {
+        visiveis.reverse().forEach(linha => corpoTabela.appendChild(linha));
+      } else {
+        linhas.filter(linha => linha.hidden)
+          .forEach(linha => corpoTabela.appendChild(linha));
+        visiveis.forEach(linha => corpoTabela.appendChild(linha));
+      }
+    }
+
+    campoPesquisa.addEventListener("input", filtrarFAQs);
+    filtroStatus.addEventListener("change", filtrarFAQs);
+    filtroOrdem.addEventListener("change", filtrarFAQs);
+  });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+
+</body>
+</html>

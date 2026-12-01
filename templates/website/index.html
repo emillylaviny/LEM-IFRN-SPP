@@ -1,0 +1,733 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'website/css/styles.css' %}">
+{% endblock %}
+
+<!-- Bootstrap 5 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+
+{% block content %}
+
+<!-- Seção Home -->
+<section class="hm-hero" id="home">
+
+  <div class="hm-hero-stage">
+
+    <!-- Imagem de fundo -->
+    <div class="hm-hero-bg-layer">
+      <img src="{% static 'assets/img/lab_home.jpeg' %}" alt="Laboratório de Ensino de Matemática do IFRN-SPP">
+    </div>
+
+    <!-- Gradiente verde sobre a imagem -->
+    <div class="hm-hero-gradient-layer"></div>
+
+    <!-- Formas e símbolos decorativos (somente nos cantos, com opacidade) -->
+    <div class="hm-hero-shapes" aria-hidden="true">
+      <span class="hm-hs hm-hs-circle-tl"></span>
+      <span class="hm-hs hm-hs-ring-tl"></span>
+      <span class="hm-hs hm-hs-sym hm-hs-pi">π</span>
+      <span class="hm-hs hm-hs-sym hm-hs-plus">+</span>
+
+      <span class="hm-hs hm-hs-circle-bl"></span>
+      <span class="hm-hs hm-hs-triangle-bl"></span>
+      <span class="hm-hs hm-hs-sym hm-hs-times">×</span>
+      <span class="hm-hs hm-hs-sym hm-hs-sqrt">√</span>
+      <span class="hm-hs hm-hs-sym hm-hs-div">÷</span>
+      <svg class="hm-hs hm-hs-protractor" viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M6 60a54 54 0 0 1 108 0z"/>
+        <path d="M60 60V50M60 60l-8-9M60 60l8-9M60 60L38 45M60 60l22-15M60 60L24 40M60 60l36-20"/>
+      </svg>
+    </div>
+
+    <!-- Conteúdo -->
+    <div class="hm-hero-content-layer">
+      <div class="hm-hero-content">
+        <span class="hm-hero-pill">LABORATÓRIO DE ENSINO DE MATEMÁTICA · IFRN SPP</span>
+        <h1 class="hm-hero-title">Aprender Matemática <em>na<br class="hm-hero-br"> prática</em>, com materiais<br class="hm-hero-br"> que você pode tocar.</h1>
+        <p class="hm-hero-subtitle">Conheça o acervo do LEM, solicite o empréstimo de materiais<br class="hm-hero-br"> manipulativos e agende uma visita ao laboratório.</p>
+        <div class="hm-hero-actions">
+          <a href="#materiais" class="hm-btn-hero hm-btn-hero-primary">Ver materiais <span aria-hidden="true">→</span></a>
+          <a href="#laboratorio" class="hm-btn-hero hm-btn-hero-outline">Agendar visita</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- Seção laboratório -->
+<section class="lab-section d-flex justify-content-center align-items-center" id="laboratorio">
+
+<div>
+  <!-- formas decorativas de fundo -->
+  <div class="lab-bg-shapes">
+    <div class="shape-teal-left"></div>
+    <div class="shape-gray-bottom-left"></div>
+    <div class="shape-gray-bottom-right"></div>
+  </div>
+
+  <!-- conteúdo principal -->
+  <div class="lab-content-layer container">
+    <div class="row align-items-center gy-4">
+
+      <!-- Texto -->
+      <div class="col-lg-5 col-12">
+        <p class="lab-eyebrow">Conheça nosso laboratório</p>
+        <h2 class="lab-title">Um espaço para explorar e aprender Matemática</h2>
+        <p class="lab-text">O LEM oferece um ambiente acolhedor e materiais manipulativos que tornam o aprendizado mais iterativo e significativo</p>
+        <a href="#" class="btn-lab-outline">
+          Saiba mais sobre o laboratótio
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- bloco de imagens -->
+      <div class="col-lg-7 col-12">
+        <div class="lab-images-wrapper">
+          <div class="lab-images-bg"></div>
+          <div class="lab-images-row">
+            <div class="lab-photo">
+              <img src="{%static 'assets/img/lab_laboratorio.jpeg' %}" alt="Foto do laboratório de matemática 1">
+            </div>
+            <div class="lab-photo">
+              <img src="{%static 'assets/img/lab_laboratorio.jpeg' %}" alt="Foto do laboratório de matemática 2">
+            </div>
+            <div class="lab-photo">
+              <img src="{%static 'assets/img/lab_laboratorio.jpeg' %}" alt="Foto do laboratório de matemática 3">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- card "Agende uma visita" -->
+  <div class="visit-card-wrapper">
+    <div class="visit-card">
+      <div class="visit-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"/>
+          <path d="M3 9h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <rect x="7" y="12" width="3" height="3" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="visit-text">
+        <p class="visit-title">Agende uma visita e venha conhecer!</p>
+        <p class="visit-desc">Entre em contato para conhecer nosso espaço.</p>
+      </div>
+      <a href="{% url 'usuarios:login' %}" class="btn-visit">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24">
+          <rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"/>
+          <path d="M3 9h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Agendar visita
+      </a>
+    </div>
+  </div>
+</div>
+
+</section>
+
+<!-- Seção materiais -->
+<section class="mat-materiais" id="materiais">
+
+  <!-- fundo azul com título, subtítulo e carrossel -->
+  <div class="mat-hero-block">
+    <div class="container">
+
+      <h2 class="mat-hero-title">Encontre materiais por conteúdo</h2>
+      <p class="mat-hero-subtitle">Explore os materiais do LEM e descubra os recursos <br/>utilizados em cada área.</p>
+
+      <div class="mat-carousel-wrapper">
+
+        <!-- Seta anterior -->
+        <button type="button" class="mat-carousel-arrow mat-arrow-prev" id="matPrevBtn" aria-label="Materiais anteriores">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/>
+          </svg>
+        </button>
+
+        <div class="mat-carousel-viewport">
+          <!-- track do carrossel -->
+          <div class="mat-carousel-track" id="matCarouselTrack">
+
+            <!-- Card 1 -->
+            <div class="mat-card">
+              <div class="mat-card-img">
+                <img src="{% static 'assets/img/abaco_materiais.jpg'%}" alt="Geometria Plana">
+              </div>
+              <div class="mat-card-body">
+                <p class="mat-card-title">Geometria Plana</p>
+                <p class="mat-card-text">Materiais para explorar figuras, formas e propriedades de geometria plana.</p>
+                <a href="#" class="mat-card-btn">
+                  Ver materias
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <path stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="mat-card">
+              <div class="mat-card-img">
+                <img src="{% static 'assets/img/abaco_materiais.jpg'%}" alt="Geometria Plana">
+              </div>
+              <div class="mat-card-body">
+                <p class="mat-card-title">Geometria Plana</p>
+                <p class="mat-card-text">Materiais para explorar figuras, formas e propriedades da geometria plana.</p>
+                <a href="#" class="mat-card-btn">
+                  Ver materias
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <path stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="mat-card">
+              <div class="mat-card-img">
+                <img src="{% static 'assets/img/abaco_materiais.jpg'%}" alt="Geometria Plana">
+              </div>
+              <div class="mat-card-body">
+                <p class="mat-card-title">Geometria Plana</p>
+                <p class="mat-card-text">Materiais para explorar figuras, formas e propriedades de geometria plana.</p>
+                <a href="#" class="mat-card-btn">
+                  Ver materias
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <path stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="mat-card">
+              <div class="mat-card-img">
+                <img src="{% static 'assets/img/abaco_materiais.jpg'%}" alt="Geometria Espacial">
+              </div>
+              <div class="mat-card-body">
+                <p class="mat-card-title">Geometria Espacial</p>
+                <p class="mat-card-text">Materiais para explorar sólidos, volumes e propriedades espaciais.</p>
+                <a href="#" class="mat-card-btn">
+                  Ver materias
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <path stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- Card 5 -->
+            <div class="mat-card">
+              <div class="mat-card-img">
+                <img src="{% static 'assets/img/abaco_materiais.jpg'%}" alt="Álgebra">
+              </div>
+              <div class="mat-card-body">
+                <p class="mat-card-title">Álgebra</p>
+                <p class="mat-card-text">Materiais manipulativos para introduzir conceitos algébricos.</p>
+                <a href="#" class="mat-card-btn">
+                  Ver materias
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <path stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Seta próximo -->
+        <button type="button" class="mat-carousel-arrow mat-arrow-next" id="matNextBtn" aria-label="Próximos materiais">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/>
+          </svg>
+        </button>
+
+      </div>
+
+      <div class="mat-view-all-wrapper">
+        <a href="#" class="mat-btn-view-all">Ver todos os materias</a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Como funciona? -->
+    <div class="emprestimo-section">
+
+        <!-- Transição em ondas -->
+        <svg class="emprestimo-wave"
+            viewBox="0 0 1440 100"
+            preserveAspectRatio="none"
+            aria-hidden="true">
+
+            <path
+                d="M0,35 C220,90 350,15 570,45
+                  C800,75 960,15 1150,35
+                  C1280,50 1360,65 1440,35
+                  L1440,100 L0,100 Z"
+                fill="#d9f1ec"/>
+
+            <path
+                d="M0,55 C220,105 350,35 570,60
+                  C800,85 960,35 1150,50
+                  C1280,65 1360,80 1440,50
+                  L1440,100 L0,100 Z"
+                fill="#ffffff"/>
+        </svg>
+
+        <div class="emprestimo-container">
+
+            <span class="emprestimo-subtitulo">
+                Como funciona?
+            </span>
+
+            <h2>Empréstimo de materiais</h2>
+
+            <div class="emprestimo-linha"></div>
+
+            <div class="emprestimo-etapas">
+
+                <div class="emprestimo-item">
+                    <div class="emprestimo-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3>Escolha o material</h3>
+                    <p>
+                        Navegue pelos materiais e
+                        selecione o que deseja utilizar.
+                    </p>
+                </div>
+
+                <div class="emprestimo-item">
+                    <div class="emprestimo-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <h3>Faça a sua solicitação</h3>
+                    <p>
+                        Preencha o formulário de
+                        empréstimo com os dados necessários.
+                    </p>
+                </div>
+
+                <div class="emprestimo-item">
+                    <div class="emprestimo-icon">
+                        <i class="fas fa-cube"></i>
+                    </div>
+                    <h3>Retire no LEM</h3>
+                    <p>
+                        Retire o material no
+                        laboratório no dia combinado.
+                    </p>
+                </div>
+
+                <div class="emprestimo-item">
+                    <div class="emprestimo-icon">
+                        <i class="far fa-calendar-alt"></i>
+                    </div>
+                    <h3>Devolva no prazo</h3>
+                    <p>
+                        Devolva o material conforme
+                        a data combinada.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+<script>
+  // Carrossel 
+  (function () {
+    var track = document.getElementById('matCarouselTrack');
+    var prevBtn = document.getElementById('matPrevBtn');
+    var nextBtn = document.getElementById('matNextBtn');
+    var cards = track.querySelectorAll('.mat-card');
+    var currentIndex = 0;
+
+    function getVisibleCount() {
+      var width = window.innerWidth;
+      if (width <= 575.98) return 1;
+      if (width <= 991.98) return 2;
+      return 3;
+    }
+
+    function getMaxIndex() {
+      var visible = getVisibleCount();
+      return Math.max(0, cards.length - visible);
+    }
+
+    function updateCarousel() {
+      var maxIndex = getMaxIndex();
+      if (currentIndex > maxIndex) currentIndex = maxIndex;
+      if (currentIndex < 0) currentIndex = 0;
+
+      var cardWidth = cards[0].getBoundingClientRect().width;
+      var gap = parseFloat(getComputedStyle(track).gap) || 0;
+      var offset = currentIndex * (cardWidth + gap);
+
+      track.style.transform = 'translateX(-' + offset + 'px)';
+
+      prevBtn.disabled = currentIndex <= 0;
+      nextBtn.disabled = currentIndex >= maxIndex;
+    }
+
+    prevBtn.addEventListener('click', function () {
+      currentIndex -= 1;
+      updateCarousel();
+    });
+
+    nextBtn.addEventListener('click', function () {
+      currentIndex += 1;
+      updateCarousel();
+    });
+
+    window.addEventListener('resize', updateCarousel);
+    window.addEventListener('load', updateCarousel);
+    updateCarousel();
+  })();
+</script>
+
+<!-- Seção funcionamento -->
+<section class="hor-funcionamento" id="funcionamento">
+
+  <!-- Fundo com formas geométricas -->
+<div class="hor-fundo" aria-hidden="true">
+  <span class="hor-forma hor-forma-circulo-topo"></span>
+  <span class="hor-forma hor-forma-pontos"></span>
+  <span class="hor-forma hor-forma-circulo-pequeno"></span>
+  <span class="hor-forma hor-forma-circulo-base"></span>
+  <span class="hor-forma hor-forma-triangulo"></span>
+</div>
+
+  <div class="hor-container">
+
+    <!-- Card azul -->
+    <div class="hor-header-card">
+      {% if not tem_horarios %}
+        <span class="hor-badge">
+          <span class="hor-badge-dot" aria-hidden="true"></span>
+          Horários em breve
+        </span>
+      {% elif aberto_agora %}
+        <span class="hor-badge">
+          <span class="hor-badge-dot" aria-hidden="true"></span>
+          Aberto agora
+        </span>
+      {% else %}
+        <span class="hor-badge hor-badge-fechado">
+          <span class="hor-badge-dot" aria-hidden="true"></span>
+          Fechado agora
+        </span>
+      {% endif %}
+      <h2 class="hor-header-title">Horários de funcionamento</h2>
+      <p class="hor-header-text">Confira quando o LEM está aberto para atendimento e retirada de materiais.</p>
+      <a href="#duvidas" class="hor-btn-equipe">Falar com a equipe</a>
+    </div>
+
+    <!-- Card branco: grade semanal (sempre com os 5 dias) -->
+    <div class="hor-grade-card">
+      <ul class="hor-lista">
+        {% for h in horarios %}
+        <li class="hor-linha{% if h.eh_hoje %} hor-linha-hoje{% endif %}"{% if h.eh_hoje %} aria-current="date"{% endif %}>
+          <span class="hor-dia">{{ h.get_dia_semana_display }}</span>
+          <span class="hor-horario">
+            {# TODO: trocar o "#" pela URL da página de horários quando ela existir #}
+            <a href="#" class="hor-btn-confira">Confira aqui</a>
+          </span>
+          {% if h.eh_hoje %}<span class="hor-tag-hoje">Hoje</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- Seção Dúvidas -->
+<section class="dv-section" id="duvidas">
+
+  <!-- faixa verde (topo reto) -->
+  <div class="dv-band">
+    <div class="dv-wrap dv-band-inner">
+
+      <div class="dv-band-text">
+        <p class="dv-eyebrow">Dúvidas frequentes</p>
+        <h2 class="dv-title">Tire suas dúvidas aqui</h2>
+
+        <div class="dv-search" role="search">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>
+          </svg>
+          <input type="search" id="dv-busca" class="dv-search-input" placeholder="Buscar nas perguntas frequentes" aria-label="Buscar nas perguntas frequentes" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="dv-band-art">
+        <img src="{% static 'assets/img/duvida.png' %}" alt="Ilustração de pessoa com celular fazendo uma pergunta">
+      </div>
+
+    </div>
+  </div>
+
+  <!-- corpo bege -->
+  <div class="dv-body">
+    <div class="dv-wrap">
+
+      <div class="dv-list-head">
+        <p class="dv-status" id="dv-status" aria-live="polite">Perguntas mais frequentes</p>
+        <a href="#" class="dv-view-all">
+          Ver todas as dúvidas
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+
+      <!-- caixinhas de perguntas -->
+      <div class="dv-grid">
+        {% for faq in faqs %}
+        <article class="dv-card" data-dv-card>
+          <button type="button" class="dv-q" aria-expanded="false" aria-controls="dv-resposta-{{ faq.id }}">
+            <span class="dv-q-text">{{ faq.pergunta }}</span>
+            <span class="dv-q-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                <path d="M5 12h14"/><path class="dv-plus-v" d="M12 5v14"/>
+              </svg>
+            </span>
+          </button>
+          <div class="dv-a" id="dv-resposta-{{ faq.id }}" role="region">
+            <div class="dv-a-inner">
+              <p>{{ faq.resposta }}</p>
+            </div>
+          </div>
+        </article>
+        {% empty %}
+        <p class="dv-empty">Nenhuma dúvida frequente disponível no momento.</p>
+        {% endfor %}
+      </div>
+
+      <p class="dv-empty" id="dv-sem-resultado" hidden>Nenhuma dúvida encontrada para a sua busca.</p>
+
+      <!-- barra "Não encontrou sua dúvida aqui?" -->
+      <div class="dv-cta">
+        <div class="dv-cta-left">
+          <div class="dv-cta-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/>
+              <path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <p class="dv-cta-title">Não encontrou sua dúvida aqui?</p>
+            <p class="dv-cta-text">Faça uma nova pergunta, nossa equipe está pronta para te ajudar.</p>
+          </div>
+        </div>
+
+
+        <!-- MODAL NOVA PERGUNTA -->
+        <div class="dv-modal-overlay"
+            id="modal-nova-duvida"
+            hidden
+            data-abrir="{{ abrir_modal_duvida|yesno:'true,false' }}">
+
+            <div class="dv-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="titulo-modal-duvida">
+
+                <button type="button"
+                        class="dv-modal-fechar"
+                        id="fechar-modal-duvida"
+                        aria-label="Fechar">
+                    &times;
+                </button>
+
+                <h2 id="titulo-modal-duvida">
+                    Fazer nova pergunta
+                </h2>
+
+                <p class="dv-modal-texto">
+                    Escreva sua dúvida e nossa equipe responderá em breve.
+                </p>
+
+                <form method="POST" action="{% url 'website:index' %}" novalidate>
+                    {% csrf_token %}
+
+                    <input type="hidden" name="enviar_duvida" value="1">
+
+                    <label for="{{ form_duvida.pergunta.id_for_label }}"
+                          class="dv-modal-label">
+                        {{ form_duvida.pergunta.label }}
+                    </label>
+
+                    {{ form_duvida.pergunta }}
+
+                    {% for erro in form_duvida.pergunta.errors %}
+                        <p class="dv-modal-erro">{{ erro }}</p>
+                    {% endfor %}
+
+                    <div class="dv-modal-acoes">
+
+                        <button type="button"
+                                class="dv-modal-voltar"
+                                id="cancelar-modal-duvida">
+                            Voltar
+                        </button>
+
+                        <button type="submit"
+                                class="dv-modal-enviar">
+                            Enviar pergunta
+                        </button>
+
+                    </div>
+                </form>
+
+            </div>
+        </div>
+
+
+        <button type="button" class="faq-btn-new-question" id="abrir-modal-duvida">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
+            </svg>
+            Fazer nova pergunta
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+<script>
+
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const modal = document.getElementById("modal-nova-duvida");
+    const abrir = document.getElementById("abrir-modal-duvida");
+    const fechar = document.getElementById("fechar-modal-duvida");
+    const cancelar = document.getElementById("cancelar-modal-duvida");
+
+    if (!modal || !abrir) return;
+
+    function abrirModal() {
+        modal.hidden = false;
+        document.body.style.overflow = "hidden";
+
+        const campo = modal.querySelector("textarea, input:not([type=hidden])");
+
+        if (campo) {
+            campo.focus();
+        }
+    }
+
+    function fecharModal() {
+        modal.hidden = true;
+        document.body.style.overflow = "";
+        abrir.focus();
+    }
+
+    abrir.addEventListener("click", abrirModal);
+
+    fechar.addEventListener("click", fecharModal);
+    cancelar.addEventListener("click", fecharModal);
+
+    // Fecha ao clicar fora da caixa
+    modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+            fecharModal();
+        }
+    });
+
+    // Fecha com a tecla ESC
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !modal.hidden) {
+            fecharModal();
+        }
+    });
+
+    // Reabre automaticamente se o formulário apresentar erros
+    if (modal.dataset.abrir === "true") {
+        abrirModal();
+    }
+
+});
+
+
+(function () {
+  var cards  = document.querySelectorAll('[data-dv-card]');
+  var input  = document.getElementById('dv-busca');
+  var status = document.getElementById('dv-status');
+  var vazio  = document.getElementById('dv-sem-resultado');
+  var padrao = status ? status.textContent : '';
+
+  function normalizar(t) {
+    return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  // abrir / fechar cada caixinha
+  cards.forEach(function (card) {
+    var botao = card.querySelector('.dv-q');
+    botao.addEventListener('click', function () {
+      var abrir = !card.classList.contains('is-open');
+      card.classList.toggle('is-open', abrir);
+      botao.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    });
+  });
+
+  // busca
+  if (!input) return;
+  input.addEventListener('input', function () {
+    var termo = normalizar(input.value.trim());
+    var achadas = 0;
+
+    cards.forEach(function (card) {
+      var combina = !termo || normalizar(card.textContent).indexOf(termo) !== -1;
+      card.hidden = !combina;
+      if (combina) achadas++;
+    });
+
+    if (vazio) vazio.hidden = !(termo && achadas === 0 && cards.length > 0);
+    if (status) {
+      status.textContent = !termo ? padrao
+        : achadas + (achadas === 1 ? ' resultado' : ' resultados') + ' para “' + input.value.trim() + '”';
+    }
+  });
+})();
+</script>
+
+<script>
+document.querySelectorAll(".faq-question-toggle").forEach(function(botao) {
+  botao.addEventListener("click", function() {
+    const idResposta = botao.getAttribute("aria-controls");
+    const resposta = document.getElementById(idResposta);
+
+    const vaiAbrir = resposta.hidden;
+
+    resposta.hidden = !vaiAbrir;
+    botao.setAttribute("aria-expanded", vaiAbrir);
+    botao.setAttribute(
+      "aria-label",
+      vaiAbrir ? "Ocultar resposta" : "Mostrar resposta"
+    );
+
+    botao.closest(".faq-question-card").classList.toggle("faq-aberta", vaiAbrir);
+  });
+});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+
+{% endblock %}

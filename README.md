@@ -1,4 +1,4 @@
-<img src="logo LEM-IFRNSPP.png" width="500" height="300">
+<img src="static/assets/img/logo_lem.png" width="500" height="300">
 
 ## Sobre
 A Plataforma Digital do LEM é um sistema web desenvolvido para facilitar o acesso ao acervo de materiais manipuláveis do Laboratório de Ensino de Matemática do IFRN/SPP. Por meio da plataforma, professores da rede pública poderão consultar os materiais disponíveis, solicitar empréstimos e agendar visitas ao laboratório para realização de atividades pedagógicas. 
