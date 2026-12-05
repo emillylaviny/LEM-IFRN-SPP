@@ -551,30 +551,6 @@
   outline-offset: 3px;
 }
 
-.mat-materiais .mat-how-block {
-  background-color: var(--mat-white);
-  padding: 2.75rem 1rem 3rem;
-  border: 1px solid #eef2f5;
-}
-
-.mat-materiais .mat-how-eyebrow {
-  color: var(--mat-teal-accent);
-  font-weight: 800;
-  font-size: 0.85rem;
-  letter-spacing: 1px;
-  text-align: center;
-  margin-bottom: 0.5rem;
-}
-
-.mat-materiais .mat-how-title {
-  color: var(--mat-navy);
-  font-weight: 800;
-  font-size: clamp(1.3rem, 2.6vw, 1.7rem);
-  text-align: center;
-  margin-bottom: 2.5rem;
-}
-
-
 /* SEÇÃO DE EMPRÉSTIMO */
 
 .emprestimo-section {
@@ -739,12 +715,6 @@
   .mat-materiais .mat-carousel-arrow.mat-arrow-next {
     right: -30px;
   }
-  .mat-materiais .mat-steps-row {
-    gap: 1.5rem;
-  }
-  .mat-materiais .mat-step {
-    max-width: 140px;
-  }
 }
 
 
@@ -900,10 +870,6 @@
 
 .hor-funcionamento .hor-horario {
   color: var(--hor-text-gray);
-}
-
-.hor-funcionamento .hor-horario-fechado {
-  color: #8a98a6;
 }
 
 .hor-funcionamento .hor-tag-hoje {
@@ -1440,78 +1406,6 @@
   color: var(--lemaq-teal-1);
 }
 
-/* ---------- Acesso rápido ---------- */
-.hm-quick-access {
-  position: relative;
-  z-index: 5;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-  width: min(1100px, 92%);
-  margin: -3.9rem auto 0;
-  font-family: 'Montserrat', sans-serif;
-}
-
-.hm-quick-card {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1.5rem;
-  background: #ffffff;
-  border-top: 4px solid var(--lemaq-teal-2);
-  border-radius: 18px;
-  box-shadow: 0 12px 34px rgba(14, 157, 138, 0.18);
-  text-decoration: none;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.hm-quick-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 18px 40px rgba(14, 157, 138, 0.26);
-}
-
-.hm-quick-icon {
-  flex-shrink: 0;
-  width: 54px;
-  height: 54px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 14px;
-  background: var(--lemaq-teal-lighter);
-  color: var(--lemaq-teal-1);
-}
-
-.hm-quick-icon svg {
-  width: 28px;
-  height: 28px;
-}
-
-.hm-quick-text strong {
-  display: block;
-  margin-bottom: 0.2rem;
-  color: var(--lemaq-teal-1);
-  font-weight: 700;
-  font-size: 1rem;
-  line-height: 1.25;
-}
-
-.hm-quick-text small {
-  display: block;
-  color: #5c6b7a;
-  font-weight: 400;
-  font-size: 0.82rem;
-  line-height: 1.4;
-}
-
-.hm-quick-arrow {
-  margin-left: auto;
-  color: var(--lemaq-teal-1);
-  font-weight: 700;
-  font-size: 1.6rem;
-  line-height: 1;
-}
-
 /* ---------- Responsivo ---------- */
 @media (max-width: 991.98px) {
   .hm-hero-gradient-layer {
@@ -1539,11 +1433,6 @@
 }
 
 @media (max-width: 767.98px) {
-  .hm-quick-access {
-    grid-template-columns: 1fr;
-    gap: 0.9rem;
-    margin-top: -3rem;
-  }
   .hm-hero-content-layer {
     padding-bottom: 4.5rem;
   }
@@ -2206,43 +2095,7 @@
 
 /* ---------- Nova pergunta (dúvidas) ---------- */
 
-.dv-pagina {
-  min-height: 70vh;
-  padding: 7rem 0 4rem; /* 7rem em cima: espaço da navbar fixa */
-  background-color: var(--hor-bg);
-}
-
-.dv-pagina .dv-card,
-.dv-item {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 2rem;
-  border: 1px solid #e3e9ef;
-  border-radius: 20px;
-  background-color: #ffffff;
-  box-shadow: 0 12px 32px rgba(11, 61, 99, 0.08);
-}
-
-.dv-pagina .dv-card { border-top: 4px solid var(--cor-primaria); }
-.dv-titulo { color: var(--lemaq-navy); font-size: 1.75rem; font-weight: 700; }
-.dv-texto { color: var(--hor-text-gray); }
-.dv-label { display: block; margin-bottom: 0.5rem; color: var(--lemaq-navy); font-weight: 700; }
 .dv-textarea { border-radius: 12px; resize: vertical; }
-.dv-erro { margin: 0.5rem 0 0; color: #c0392b; font-size: 0.9rem; }
-
-.dv-acoes { display: flex; align-items: center; justify-content: space-between; margin-top: 1.25rem; }
-.dv-voltar { color: #005F8F; font-weight: 600; text-decoration: none; }
-
-.dv-enviar {
-  padding: 0.75rem 1.75rem;
-  border: 0;
-  border-radius: 999px;
-  background-color: var(--cor-primaria);
-  color: #ffffff;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color 0.2s ease-in-out;
-}
 .dv-enviar:hover { background-color: var(--cor-primaria-escura); }
 
 .dv-lista { max-width: 760px; margin: 2.5rem auto 0; }
@@ -2255,6 +2108,3 @@
 .dv-pagina .dv-status-faq { background-color: var(--lemaq-teal-lighter); color: var(--lemaq-teal-1); }
 
 .dv-resposta { margin-top: 1rem; padding: 1rem; border-left: 4px solid var(--cor-primaria); border-radius: 0 12px 12px 0; background-color: var(--lemaq-teal-lighter); }
-.dv-aguardando { color: var(--hor-text-gray); font-style: italic; }
-
-

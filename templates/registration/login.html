@@ -12,63 +12,17 @@
     <!-- Bootstrap Icons, usado apenas para o ícone dentro do botão "Entrar" -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'lem/css/styles.css' %}">
+
+    <script src="{% static 'lem/js/login-mascara.js' %}" defer></script>
+    <script src="{% static 'lem/js/login-senha.js' %}" defer></script>
+
 </head>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    var campo = document.querySelector('input[name="username"]');
-
-    function formatar(valor) {
-      var digitos = valor.replace(/\D/g, '');
-
-      // Tem letra ou @: é e-mail. Tira a pontuação que a máscara pôs na parte numérica inicial.
-      if (/[^\d.\-\s]/.test(valor)) {
-        return valor.replace(/^[\d.\-\s]+/, function (parte) {
-          return parte.replace(/\D/g, '');
-        });
-      }
-
-      // Mais de 11 dígitos: não é CPF, deixa só os números.
-      if (digitos.length > 11) { return digitos; }
-
-      if (digitos.length > 9) return digitos.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
-      if (digitos.length > 6) return digitos.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
-      if (digitos.length > 3) return digitos.replace(/(\d{3})(\d{1,3})/, '$1.$2');
-      return digitos;
-    }
-
-    campo.addEventListener('input', function () {
-      var novo = formatar(campo.value);
-      if (novo !== campo.value) { campo.value = novo; }
-    });
-  });
-</script>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    var campoSenha = document.getElementById('senha');
-    var botao = document.getElementById('toggleSenha');
-    var icone = document.getElementById('iconeSenha');
-
-    if (!campoSenha || !botao || !icone) { return; }
-
-    botao.addEventListener('click', function () {
-      var estaOculta = campoSenha.type === 'password';
-
-      campoSenha.type = estaOculta ? 'text' : 'password';
-      icone.className = estaOculta ? 'bi bi-eye-slash' : 'bi bi-eye';
-      botao.setAttribute('aria-label', estaOculta ? 'Ocultar senha' : 'Mostrar senha');
-      botao.setAttribute('aria-pressed', estaOculta ? 'true' : 'false');
-    });
-  });
-</script>
-
 <body class="login-page"> 
-    <div class="row g-0">
-        
+        <div class="row g-0">
+
         <!-- Lado esquerdo: imagem/ilustração -->
         <div class="d-none d-lg-block col-lg-6 left-panel order-1 p-0">
-            <img src="{% static 'assets/img/login.png' %}" alt="Login" class="w-100 h-100";>
+            <img src="{% static 'assets/img/login.png' %}" alt="Login" class="w-100 h-100">
         </div>
 
         <!-- Lado direito: formulário de login -->
@@ -81,20 +35,20 @@
                 <form method="POST" action="{% url 'usuarios:login' %}">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ next }}">
+
                     <div class="mb-4">
                         <label for="usuario" class="form-label form-label-custom">Usuário:</label>
                         <input type="text" class="form-control input-underline" id="usuario" name="username"
-                        required autocomplete="username" placeholder="000.000.000-00 ou nome@email.com">
+                               required autocomplete="username" placeholder="000.000.000-00 ou nome@email.com">
                     </div>
-
 
                     <div class="mb-3">
                         <label for="senha" class="form-label form-label-custom">Senha:</label>
                         <div class="password-wrapper">
                             <input type="password" class="form-control input-underline" id="senha" name="password"
-                                    required autocomplete="current-password">
+                                   required autocomplete="current-password">
                             <button type="button" class="toggle-senha" id="toggleSenha"
-                                     aria-label="Mostrar senha" aria-pressed="false">
+                                    aria-label="Mostrar senha" aria-pressed="false">
                                 <i class="bi bi-eye" id="iconeSenha"></i>
                             </button>
                         </div>

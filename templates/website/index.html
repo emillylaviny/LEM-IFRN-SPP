@@ -5,9 +5,6 @@
 <link rel="stylesheet" href="{% static 'website/css/styles.css' %}">
 {% endblock %}
 
-<!-- Bootstrap 5 -->
-<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
-
 {% block content %}
 
 <!-- Seção Home -->
@@ -346,57 +343,6 @@
 
     </div>
 </section>
-<script>
-  // Carrossel 
-  (function () {
-    var track = document.getElementById('matCarouselTrack');
-    var prevBtn = document.getElementById('matPrevBtn');
-    var nextBtn = document.getElementById('matNextBtn');
-    var cards = track.querySelectorAll('.mat-card');
-    var currentIndex = 0;
-
-    function getVisibleCount() {
-      var width = window.innerWidth;
-      if (width <= 575.98) return 1;
-      if (width <= 991.98) return 2;
-      return 3;
-    }
-
-    function getMaxIndex() {
-      var visible = getVisibleCount();
-      return Math.max(0, cards.length - visible);
-    }
-
-    function updateCarousel() {
-      var maxIndex = getMaxIndex();
-      if (currentIndex > maxIndex) currentIndex = maxIndex;
-      if (currentIndex < 0) currentIndex = 0;
-
-      var cardWidth = cards[0].getBoundingClientRect().width;
-      var gap = parseFloat(getComputedStyle(track).gap) || 0;
-      var offset = currentIndex * (cardWidth + gap);
-
-      track.style.transform = 'translateX(-' + offset + 'px)';
-
-      prevBtn.disabled = currentIndex <= 0;
-      nextBtn.disabled = currentIndex >= maxIndex;
-    }
-
-    prevBtn.addEventListener('click', function () {
-      currentIndex -= 1;
-      updateCarousel();
-    });
-
-    nextBtn.addEventListener('click', function () {
-      currentIndex += 1;
-      updateCarousel();
-    });
-
-    window.addEventListener('resize', updateCarousel);
-    window.addEventListener('load', updateCarousel);
-    updateCarousel();
-  })();
-</script>
 
 <!-- Seção funcionamento -->
 <section class="hor-funcionamento" id="funcionamento">
@@ -610,124 +556,10 @@
 
 </section>
 
-<script>
+{% endblock %}
 
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    const modal = document.getElementById("modal-nova-duvida");
-    const abrir = document.getElementById("abrir-modal-duvida");
-    const fechar = document.getElementById("fechar-modal-duvida");
-    const cancelar = document.getElementById("cancelar-modal-duvida");
-
-    if (!modal || !abrir) return;
-
-    function abrirModal() {
-        modal.hidden = false;
-        document.body.style.overflow = "hidden";
-
-        const campo = modal.querySelector("textarea, input:not([type=hidden])");
-
-        if (campo) {
-            campo.focus();
-        }
-    }
-
-    function fecharModal() {
-        modal.hidden = true;
-        document.body.style.overflow = "";
-        abrir.focus();
-    }
-
-    abrir.addEventListener("click", abrirModal);
-
-    fechar.addEventListener("click", fecharModal);
-    cancelar.addEventListener("click", fecharModal);
-
-    // Fecha ao clicar fora da caixa
-    modal.addEventListener("click", function (event) {
-        if (event.target === modal) {
-            fecharModal();
-        }
-    });
-
-    // Fecha com a tecla ESC
-    document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape" && !modal.hidden) {
-            fecharModal();
-        }
-    });
-
-    // Reabre automaticamente se o formulário apresentar erros
-    if (modal.dataset.abrir === "true") {
-        abrirModal();
-    }
-
-});
-
-
-(function () {
-  var cards  = document.querySelectorAll('[data-dv-card]');
-  var input  = document.getElementById('dv-busca');
-  var status = document.getElementById('dv-status');
-  var vazio  = document.getElementById('dv-sem-resultado');
-  var padrao = status ? status.textContent : '';
-
-  function normalizar(t) {
-    return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  }
-
-  // abrir / fechar cada caixinha
-  cards.forEach(function (card) {
-    var botao = card.querySelector('.dv-q');
-    botao.addEventListener('click', function () {
-      var abrir = !card.classList.contains('is-open');
-      card.classList.toggle('is-open', abrir);
-      botao.setAttribute('aria-expanded', abrir ? 'true' : 'false');
-    });
-  });
-
-  // busca
-  if (!input) return;
-  input.addEventListener('input', function () {
-    var termo = normalizar(input.value.trim());
-    var achadas = 0;
-
-    cards.forEach(function (card) {
-      var combina = !termo || normalizar(card.textContent).indexOf(termo) !== -1;
-      card.hidden = !combina;
-      if (combina) achadas++;
-    });
-
-    if (vazio) vazio.hidden = !(termo && achadas === 0 && cards.length > 0);
-    if (status) {
-      status.textContent = !termo ? padrao
-        : achadas + (achadas === 1 ? ' resultado' : ' resultados') + ' para “' + input.value.trim() + '”';
-    }
-  });
-})();
-</script>
-
-<script>
-document.querySelectorAll(".faq-question-toggle").forEach(function(botao) {
-  botao.addEventListener("click", function() {
-    const idResposta = botao.getAttribute("aria-controls");
-    const resposta = document.getElementById(idResposta);
-
-    const vaiAbrir = resposta.hidden;
-
-    resposta.hidden = !vaiAbrir;
-    botao.setAttribute("aria-expanded", vaiAbrir);
-    botao.setAttribute(
-      "aria-label",
-      vaiAbrir ? "Ocultar resposta" : "Mostrar resposta"
-    );
-
-    botao.closest(".faq-question-card").classList.toggle("faq-aberta", vaiAbrir);
-  });
-});
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
-
+{% block extra_js %}
+<script src="{% static 'website/js/carrossel.js' %}"></script>
+<script src="{% static 'website/js/duvidas-busca.js' %}"></script>
+<script src="{% static 'website/js/faq-acordeao.js' %}"></script>
 {% endblock %}

@@ -117,16 +117,23 @@
 /* Tela de login */
 
 body.login-page {
-    height: 100%;
     margin: 0;
     padding: 0;
-    overflow: hidden;
     min-height: 100vh;
+    /* Sem overflow: hidden: se a caixa for maior que a tela, a página rola. */
 }
 
-.left-panel,
-.right-panel {
+/* Imagem fica fixa na tela enquanto o formulário rola ao lado */
+.left-panel {
     height: 100vh;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+}
+
+/* min-height em vez de height: o painel cresce junto com o formulário */
+.right-panel {
+    min-height: 100vh;
 }
 
 .login-title {
@@ -137,13 +144,6 @@ body.login-page {
 .form-label-custom {
     color: #444444;
     font-weight: 400;
-}
-
-.login-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
 }
 
 /* Caixa com borda fininha ao redor de todo o conteúdo do login */
@@ -278,124 +278,14 @@ body {
   width: 100%;
 }
 
-/* ===================== PAINEL ESQUERDO ===================== */
-
-.side-panel {
-  flex: 0 0 38%;
-  max-width: 38%;
-  background: var(--cor-primaria);
-  padding: 48px 44px;
-  display: flex;
-  flex-direction: column;
-  color: #ffffff;
-}
-
-.side-panel__logo img {
-  height: 100px;
-  width: 185px;
-  display: block;
-}
-
-.side-panel__text {
-  margin-top: 40px;
-  font-size: 1.15rem;
-  font-weight: 600;
-  line-height: 1.4;
-  max-width: 260px;
-  color: #ffffff;
-}
-
-.side-panel__illustration {
-  margin-top: auto;
-  display: flex;
-  justify-content: center;
-}
-
-.side-panel__illustration img {
-  max-width: 100%;
-  height: auto;
-}
-
 /* ===================== PAINEL DIREITO ===================== */
-
-.form-panel {
-  flex: 1;
-  background: var(--cor-fundo-branco);
-  display: flex;
-  justify-content: center;
-  padding: 56px 32px 64px;
-  border-top-left-radius: var(--raio-painel);
-  border-bottom-left-radius: var(--raio-painel);
-  margin-left: -1px;
-  position: relative;
-  overflow-y: auto;
-}
 
 .form-wrapper {
   width: 100%;
   max-width: 420px;
 }
 
-.form-header h1 {
-  font-size: 1.8rem;
-  font-weight: 700;
-  margin: 0 0 2px;
-  color: var(--cor-texto);
-}
-
-.form-header h2 {
-  font-size: 1.35rem;
-  font-weight: 600;
-  margin: 0 0 12px;
-  color: var(--cor-texto);
-}
-
-.login-hint {
-  margin: 0 0 28px;
-  font-size: 0.92rem;
-  color: var(--cor-texto-claro);
-}
-
-.link-entrar {
-  color: var(--cor-primaria-escura);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.link-entrar:hover {
-  text-decoration: underline;
-}
-
-/* ===================== MENSAGENS (Django messages) ===================== */
-
-.form-messages {
-  margin-bottom: 20px;
-}
-
-.form-message {
-  margin: 0 0 8px;
-  padding: 10px 14px;
-  border-radius: var(--raio-campo);
-  font-size: 0.85rem;
-}--hm-nav-h
-
-.form-message--error {
-  background: #fdecef;
-  border: 1px solid var(--cor-erro);
-  color: var(--cor-erro);
-}
-
-.form-message--success {
-  background: #e6f7f5;
-  border: 1px solid var(--cor-sucesso);
-  color: var(--cor-primaria-escura);
-}
-
 /* ===================== SEÇÕES DO FORMULÁRIO ===================== */
-
-.form-section {
-  margin-bottom: 26px;
-}
 
 .section-title {
   display: flex;
@@ -405,18 +295,6 @@ body {
   font-weight: 700;
   margin: 0 0 14px;
   color: var(--cor-texto);
-}
-
-.section-icon {
-  font-size: 1.1rem;
-  line-height: 1;
-}
-
-.section-description {
-  margin: -6px 0 14px;
-  font-size: 0.88rem;
-  color: var(--cor-texto-claro);
-  line-height: 1.4;
 }
 
 /* ===================== CAMPOS ===================== */
@@ -466,111 +344,15 @@ body {
   box-shadow: 0 0 0 3px rgba(23, 184, 166, 0.15);
 }
 
-/* ===================== SENHA ===================== */
-
-.password-requirements {
-  list-style: none;
-  padding: 0;
-  margin: 10px 0 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px 16px;
-}
-
-.password-requirements li {
-  font-size: 0.78rem;
-  color: var(--cor-texto-claro);
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-/* ===================== BOTÃO ===================== */
-
-.btn-cadastrar {
-  display: block;
-  width: 100%;
-  max-width: 220px;
-  margin: 8px auto 0;
-  padding: 13px 20px;
-  background: var(--cor-primaria);
-  color: #ffffff;
-  font-size: 1rem;
-  font-weight: 700;
-  border: none;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: transform 0.2s ease-in-out;
-
-}
-
-.btn-cadastrar:hover {
-  background: var(--cor-primaria-escura);
-  transform: scale(1.1);
-}
-
-.btn-cadastrar:active {
-  transform: translateY(1px);
-}
-
-.btn-cadastrar:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 /* ===================== RESPONSIVIDADE ===================== */
 
 @media (max-width: 900px) {
   .page {
     flex-direction: column;
   }
-
-  .side-panel {
-    flex: none;
-    max-width: 100%;
-    width: 100%;
-    padding: 36px 28px;
-  }
-
-  .side-panel__text {
-    max-width: 100%;
-  }
-
-  .side-panel__illustration {
-    margin-top: 24px;
-  }
-
-  .side-panel__illustration img {
-    max-width: 220px;
-    margin: 0 auto;
-  }
-
-  .form-panel {
-    border-top-left-radius: var(--raio-painel);
-    border-top-right-radius: var(--raio-painel);
-    border-bottom-left-radius: 0;
-    margin-left: 0;
-    margin-top: -24px;
-    padding: 40px 24px 56px;
-  }
 }
 
 @media (max-width: 480px) {
-  .form-header h1 {
-    font-size: 1.5rem;
-  }
-
-  .form-header h2 {
-    font-size: 1.15rem;
-  }
-
-  .password-requirements {
-    grid-template-columns: 1fr;
-  }
-
-  .btn-cadastrar {
-    max-width: 100%;
-  }
 }
 
 /* Mensagens do Django na base.html: ficam logo abaixo do navbar fixo (z-index 1000) */
@@ -1437,93 +1219,6 @@ a.rp-item-text:hover {
   position: relative;
 }
 
-/* espaço à direita para a setinha (precisa vencer ".field input[type=text]") */
-.field .combo input.combo-entrada {
-  padding-right: 44px;
-}
-
-.combo-seta {
-  position: absolute;
-  top: 50%;
-  right: 6px;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--cor-texto-claro);
-  cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease;
-}
-
-.combo-seta:hover {
-  color: var(--cor-primaria-escura);
-  background: rgba(23, 184, 166, 0.1);
-}
-
-.combo-seta svg {
-  width: 14px;
-  height: 14px;
-  transition: transform 0.15s ease;
-}
-
-.combo.aberto .combo-seta svg {
-  transform: rotate(180deg);
-}
-
-.combo-lista {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  z-index: 30;
-  display: none;
-  max-height: 232px;
-  margin: 0;
-  padding: 6px;
-  overflow-y: auto;
-  list-style: none;
-  background: #ffffff;
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-campo);
-  box-shadow: 0 12px 28px rgba(31, 41, 55, 0.12);
-}
-
-.combo.aberto .combo-lista {
-  display: block;
-}
-
-.combo-opcao {
-  padding: 10px 12px;
-  border-radius: 6px;
-  font-size: 0.92rem;
-  line-height: 1.35;
-  color: var(--cor-texto);
-  cursor: pointer;
-}
-
-.combo-opcao[hidden],
-.combo-vazio[hidden] {
-  display: none;
-}
-
-.combo-opcao.ativa {
-  background: rgba(23, 184, 166, 0.12);
-  color: var(--cor-primaria-escura);
-}
-
-.combo-vazio {
-  padding: 10px 12px;
-  font-size: 0.85rem;
-  line-height: 1.35;
-  color: var(--cor-texto-claro);
-}
-
 .combo-dica {
   margin: 6px 0 0;
   font-size: 0.8rem;
@@ -1616,23 +1311,6 @@ a.rp-item-text:hover {
   font-weight: 600;
   color: #0e8f82;
   background: #fff;
-}
-
-/* arquivo escolhido */
-.cad-upload.tem-arquivo .cad-upload__box {
-  border-style: solid;
-  border-color: #14b8a6;
-  background: #effaf8;
-}
-.cad-upload.tem-arquivo .cad-upload__ico {
-  background: #14b8a6;
-  color: #fff;
-}
-
-/* erro */
-.cad-upload.invalido .cad-upload__box {
-  border-color: #dc3545;
-  background: #fdf2f3;
 }
 
 /* afasta o campo da dica do combobox */
@@ -1817,10 +1495,4 @@ a.rp-item-text:hover {
     .perfil__btn { display: block; margin: 0 auto; }
     .perfil__menu { position: static; width: 100%; margin-top: 10px; }
     .perfil__menu::before { display: none; }
-}
-
-.btn-dashboard:hover {
-    background-color: #005F8F;
-    color: #fff;
-    transform: scale(1.1);
 }

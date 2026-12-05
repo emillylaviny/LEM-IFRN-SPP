@@ -247,53 +247,8 @@
   </div>
 </footer>
 
-<script>
-// Menu de perfil (abrir/fechar, Esc, clique fora e setas do teclado)
-(function () {
-  var raiz = document.getElementById('perfil');
-  if (!raiz) return;
-
-  var btn  = document.getElementById('perfil-btn');
-  var menu = document.getElementById('perfil-menu');
-
-  function itens() { return [].slice.call(menu.querySelectorAll('[role="menuitem"]')); }
-
-  function abrir(sim, focarPrimeiro) {
-    menu.hidden = !sim;
-    btn.setAttribute('aria-expanded', sim);
-    raiz.classList.toggle('aberto', sim);
-    if (sim && focarPrimeiro) itens()[0].focus();
-  }
-
-  btn.addEventListener('click', function () { abrir(menu.hidden); });
-
-  document.addEventListener('click', function (e) {
-    if (!raiz.contains(e.target)) abrir(false);
-  });
-
-  raiz.addEventListener('focusout', function (e) {
-    if (e.relatedTarget && !raiz.contains(e.relatedTarget)) abrir(false);
-  });
-
-  raiz.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !menu.hidden) {
-      abrir(false);
-      btn.focus();
-    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (menu.hidden) { abrir(true, true); return; }
-      var lista = itens();
-      var i = lista.indexOf(document.activeElement);
-      i = e.key === 'ArrowDown' ? (i + 1) % lista.length : (i - 1 + lista.length) % lista.length;
-      lista[i].focus();
-    }
-  });
-})();
-</script>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'lem/js/menu-perfil.js' %}"></script>
 
 {% block extra_js %}{% endblock %}
 </body>
