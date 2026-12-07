@@ -353,8 +353,7 @@
     background: #fbe9ec; color: var(--lf-danger); font-size: .8125rem;
   }
 
-  /* Formulário de material: o card mantém cantos recortados (overflow hidden).
-   No formulário de usuário o card precisa de overflow visible, por causa da lista suspensa de instituições. */
+  /* Formulário de material: o card mantém cantos recortados (overflow hidden).*/
 [data-lem-form-material] .lem-frm-card {
   overflow: hidden;
 }

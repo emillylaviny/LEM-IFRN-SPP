@@ -14,29 +14,24 @@
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
     <!--end::Accessibility Meta Tags-->
 
-    <!--begin::Tags Meta Principais-->
-    <meta name="title" content="AdminLTE | Dashboard v2" />
-    <meta name="author" content="ColorlibHQ" />
+    
+    <!--begin::Primary Meta Tags-->
+    <meta name="title" content="LEM/SPP | Administração" />
+    <meta name="author" content="LEM/SPP - IFRN Campus São Paulo do Potengi" />
     <meta
-      name="description"
-      content="AdminLTE is a free Bootstrap 5 admin dashboard template with almost 50 example pages, built with vanilla JS and designed with accessibility in mind."
+        name="description"
+        content="Plataforma de gerenciamento do Laboratório de Ensino de Matemática do IFRN Campus São Paulo do Potengi, destinada à organização de materiais pedagógicos, usuários e recursos educacionais."
     />
     <meta
-      name="keywords"
-      content="bootstrap 5, bootstrap, bootstrap 5 admin dashboard, bootstrap 5 dashboard, bootstrap 5 charts, bootstrap 5 calendar, bootstrap 5 datepicker, bootstrap 5 tables, bootstrap 5 datatable, vanilla js datatable, colorlibhq, colorlibhq dashboard, colorlibhq admin dashboard, accessible admin panel"
+        name="keywords"
+        content="LEM/SPP, Laboratório de Ensino de Matemática, IFRN, Campus São Paulo do Potengi, Matemática, educação, materiais pedagógicos, recursos educacionais"
     />
     <!--end::Primary Meta Tags-->
 
+
     <!--begin::Accessibility Features-->
     <!-- Skip links will be dynamically added by accessibility.js -->
-    <meta name="supported-color-schemes" contet="light dark" />
-    <link rel="preload" href="{% static 'dashboard/css/adminlte.css' %}" as="style" />
-    <link rel="preload" href="{% static 'dashboard/css/usuarios.css' %}" as="style" />
-<link rel="preload" href="{% static 'dashboard/css/materiais.css' %}" as="style" />
-<link rel="preload" href="{% static 'dashboard/css/etiquetas.css' %}" as="style" />
-<link rel="preload" href="{% static 'dashboard/css/escolas.css' %}" as="style" />
-<link rel="preload" href="{% static 'dashboard/css/faq.css' %}" as="style" />
-<link rel="preload" href="{% static 'dashboard/css/formularios.css' %}" as="style" />
+    <meta name="supported-color-schemes" content="light dark" />
 
     <!--Fonte Montsserrat-->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,7 +53,15 @@
     />
 
     <!--begin::Plugin Obrigatório (AdminLTE)-->
-    <link rel="stylesheet" href="{% static 'dashboard/css/adminlte.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/admin.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/tokens.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/painel.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/usuarios.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/materiais.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/etiquetas.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/escolas.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/formularios.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/visualizar-material.css' %}" />
 
     <!-- apexcharts -->
     <link
@@ -68,6 +71,9 @@
       crossorigin="anonymous"
     />
   </head>
+
+  <script src="{% static 'dashboard/js/index.js' %}"></script>
+  <script src="{% static 'dashboard/js/scripts.js' %}"></script>
 
   <body class="layout-fixed sidebar-expand-lg bg-body-tertiary"
       data-url-dashboard="{% url 'dashboard:index' %}"
@@ -226,13 +232,13 @@
               <li class="nav-item"><a href="#" class="nav-link" data-page="visitas"><i class="nav-icon bi bi-calendar-event"></i><p>Visitas</p></a></li>
 
               <li class="nav-header">Acervo</li>
-              <li class="nav-item"><a href="#" class="nav-link" data-page="materiais"><i class="nav-icon bi bi-box-seam"></i><p>Materiais</p></a></li>
-              <li class="nav-item"><a href="#" class="nav-link" data-page="etiquetas"><i class="nav-icon bi bi-tags"></i><p>Etiquetas</p></a></li>
+              <li class="nav-item"><a href="materiais" class="nav-link" data-page="materiais"><i class="nav-icon bi bi-box-seam"></i><p>Materiais</p></a></li>
+              <li class="nav-item"><a href="etiquetas" class="nav-link" data-page="etiquetas"><i class="nav-icon bi bi-tags"></i><p>Etiquetas</p></a></li>
               <li class="nav-item"><a href="#" class="nav-link" data-page="localizacao"><i class="nav-icon bi bi-geo-alt"></i><p>Localização</p></a></li>
 
               <li class="nav-header">Gestão</li>
-              <li class="nav-item"><a href="#" class="nav-link" data-page="usuarios"><i class="nav-icon bi bi-people"></i><p>Usuários</p></a></li>
-              <li class="nav-item"><a href="#" class="nav-link" data-page="escolas"><i class="nav-icon bi bi-building"></i><p>Escolas</p></a></li>
+              <li class="nav-item"><a href="usuarios" class="nav-link" data-page="usuarios"><i class="nav-icon bi bi-people"></i><p>Usuários</p></a></li>
+              <li class="nav-item"><a href="escolas" class="nav-link" data-page="escolas"><i class="nav-icon bi bi-building"></i><p>Escolas</p></a></li>
 
               <li class="nav-header">Conteúdo do laboratório</li>
               <li class="nav-item"><a href="#" class="nav-link" data-page="Informações do Laboratório"><i class="nav-icon bi bi-info-circle"></i><p>Informações do laboratório</p></a></li>
@@ -428,6 +434,9 @@
     crossorigin="anonymous"
   ></script>
   <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.min.js" crossorigin="anonymous"></script>
+ 
+  <script src="{% static 'dashboard/js/index.js' %}"></script>
+  <script src="{% static 'dashboard/js/scripts.js' %}"></script>
 
 
 

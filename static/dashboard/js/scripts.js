@@ -1287,49 +1287,41 @@
 /* =============================================
    Usado em: templates/dashboard/perguntasfaq.html
 */
-  (function () {
-    const campoPesquisa = document.querySelector(
-      'input[aria-label="Pesquisar"]'
-    );
-    const filtroStatus = document.querySelector(
-      'select[aria-label="Filtrar por situação"]'
-    );
-    const filtroOrdem = document.querySelector(
-      'select[aria-label="Ordenar"]'
-    );
-    const corpoTabela = document.getElementById("faqTableBody");
-    if (!campoPesquisa || !filtroStatus || !filtroOrdem || !corpoTabela) return;
+(function () {
+  'use strict';
 
-    function filtrarFAQs() {
-      const termo = campoPesquisa.value.toLocaleLowerCase("pt-BR").trim();
-      const status = filtroStatus.value;
-      const linhas = Array.from(corpoTabela.querySelectorAll("tr[data-status]"));
+  function filtrar(raiz) {
+    const termo = raiz.querySelector('[data-faq-busca]').value.toLocaleLowerCase('pt-BR').trim();
+    const status = raiz.querySelector('[data-faq-situacao]').value;
+    const ordem = raiz.querySelector('[data-faq-ordem]').value;
+    const corpo = raiz.querySelector('#faqTableBody');
+    const linhas = Array.from(corpo.querySelectorAll('tr[data-status]'));
 
-      linhas.forEach(function (linha) {
-        const texto = linha.dataset.search || "";
-        const situacao = linha.dataset.status;
+    linhas.forEach(function (linha, i) {
+      if (!linha.dataset.ordem) linha.dataset.ordem = i;
+      const okTexto = (linha.dataset.search || '').includes(termo);
+      const okStatus = status === 'Todas'
+        || (status === 'Publicadas' && linha.dataset.status === 'publicada')
+        || (status === 'Rascunhos' && linha.dataset.status === 'rascunho');
+      linha.hidden = !(okTexto && okStatus);
+    });
 
-        const correspondeTexto = texto.includes(termo);
-        const correspondeStatus =
-          status === "Todas" ||
-          (status === "Publicadas" && situacao === "publicada") ||
-          (status === "Rascunhos" && situacao === "rascunho");
+    const sinal = ordem === 'Mais antigas' ? -1 : 1;
+    const visiveis = linhas.filter(function (l) { return !l.hidden; })
+      .sort(function (a, b) { return sinal * (Number(a.dataset.ordem) - Number(b.dataset.ordem)); });
+    const ocultas = linhas.filter(function (l) { return l.hidden; });
+    visiveis.concat(ocultas).forEach(function (l) { corpo.appendChild(l); });
+  }
 
-        linha.hidden = !(correspondeTexto && correspondeStatus);
-      })();
+  function iniciar() {
+    document.querySelectorAll('[data-lem-faq]').forEach(function (raiz) {
+      if (raiz.dataset.pronto) return;
+      raiz.dataset.pronto = '1';
+      raiz.addEventListener('input', function (e) { if (e.target.matches('[data-faq-busca]')) filtrar(raiz); });
+      raiz.addEventListener('change', function (e) { if (e.target.matches('[data-faq-situacao], [data-faq-ordem]')) filtrar(raiz); });
+    });
+  }
 
-      const visiveis = linhas.filter(linha => !linha.hidden);
-
-      if (filtroOrdem.value === "Mais antigas") {
-        visiveis.reverse().forEach(linha => corpoTabela.appendChild(linha));
-      } else {
-        linhas.filter(linha => linha.hidden)
-          .forEach(linha => corpoTabela.appendChild(linha));
-        visiveis.forEach(linha => corpoTabela.appendChild(linha));
-      }
-    }
-
-    campoPesquisa.addEventListener("input", filtrarFAQs);
-    filtroStatus.addEventListener("change", filtrarFAQs);
-    filtroOrdem.addEventListener("change", filtrarFAQs);
-  });
+  iniciar();
+  document.addEventListener('lem:conteudo-carregado', iniciar);
+})();
