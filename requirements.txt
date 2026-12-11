@@ -2,5 +2,6 @@ asgiref==3.11.1
 django==4.2.30
 django-crispy-forms==2.5
 pillow==11.3.0
+python-dotenv==1.2.1
 sqlparse==0.5.5
 typing-extensions==4.16.0
