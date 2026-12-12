@@ -5,6 +5,7 @@ import uuid
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.password_validation import validate_password
+from django.db.models import Q
 
 from .models import Instituicao, Usuario
 from .validators import cpf_valido
@@ -518,7 +519,12 @@ class LoginForm(AuthenticationForm):
                 usuarios = Usuario.objects.filter(email__iexact=identificador)
             else:
                 cpf = re.sub(r'\D', '', identificador)   # aceita com ou sem pontos
-                usuarios = Usuario.objects.filter(cpf=cpf) if cpf else Usuario.objects.none()
+                if len(cpf) == 11:
+                    # procura pelo CPF só com números e também formatado (cadastros feitos pelo /admin)
+                    formatado = f'{cpf[:3]}.{cpf[3:6]}.{cpf[6:9]}-{cpf[9:]}'
+                    usuarios = Usuario.objects.filter(Q(cpf=cpf) | Q(cpf=formatado))
+                else:
+                    usuarios = Usuario.objects.none()
 
             if usuarios.count() == 1:
                 self.cleaned_data['username'] = usuarios.first().username
