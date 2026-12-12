@@ -131,6 +131,28 @@ body.login-page {
     align-self: flex-start;
 }
 
+/* Mensagens de campo obrigatório do login */
+.login-erro {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: #e0435c;
+}
+.login-erro:empty { display: none; }
+.input-underline.campo-invalido,
+.input-underline.campo-invalido:focus {
+    border-bottom-color: #e0435c;
+}
+
+/* A imagem preenche o painel sem deformar: recorta as bordas em vez de esticar */
+.left-panel img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
 /* min-height em vez de height: o painel cresce junto com o formulário */
 .right-panel {
     min-height: 100vh;

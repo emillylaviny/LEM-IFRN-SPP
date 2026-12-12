@@ -16,6 +16,7 @@
 
     <script src="{% static 'lem/js/login-mascara.js' %}" defer></script>
     <script src="{% static 'lem/js/login-senha.js' %}" defer></script>
+    <script src="{% static 'lem/js/login-validacao.js' %}" defer></script>
 
 </head>
 <body class="login-page"> 
@@ -33,26 +34,30 @@
 
                 {% include 'partials/_messages.html' %}
 
-                <form method="POST" action="{% url 'usuarios:login' %}">
+                <form method="POST" action="{% url 'usuarios:login' %}" id="form-login" novalidate>
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ next }}">
 
                     <div class="mb-4">
                         <label for="usuario" class="form-label form-label-custom">Usuário:</label>
                         <input type="text" class="form-control input-underline" id="usuario" name="username"
-                               required autocomplete="username" placeholder="000.000.000-00 ou nome@email.com">
+                               required autocomplete="username" placeholder="000.000.000-00 ou nome@email.com"
+                               aria-describedby="erro-usuario">
+                        <small class="login-erro" id="erro-usuario" role="alert"></small>
                     </div>
 
                     <div class="mb-3">
                         <label for="senha" class="form-label form-label-custom">Senha:</label>
                         <div class="password-wrapper">
                             <input type="password" class="form-control input-underline" id="senha" name="password"
-                                   required autocomplete="current-password">
+                                   required autocomplete="current-password"
+                                   aria-describedby="erro-senha">
                             <button type="button" class="toggle-senha" id="toggleSenha"
                                     aria-label="Mostrar senha" aria-pressed="false">
                                 <i class="bi bi-eye" id="iconeSenha"></i>
                             </button>
                         </div>
+                        <small class="login-erro" id="erro-senha" role="alert"></small>
                     </div>
 
                     <div class="mb-4">
