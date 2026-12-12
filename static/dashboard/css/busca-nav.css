@@ -1,0 +1,36 @@
+/* Busca de funcionalidades na barra superior */
+.lem-busca { position: relative; }
+.lem-busca__lista {
+    position: absolute; top: calc(100% + 6px); left: 0; z-index: 1050;
+    width: 22rem; max-width: calc(100vw - 1.5rem); max-height: 60vh; overflow-y: auto;
+    margin: 0; padding: 4px; list-style: none;
+    background: var(--bs-body-bg); color: var(--bs-body-color);
+    border: 1px solid var(--bs-border-color); border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .14);
+}
+.lem-busca__item { padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+.lem-busca__item strong { display: block; font-size: .9rem; font-weight: 600; }
+.lem-busca__item small, .lem-busca__vazio { color: var(--bs-secondary-color); }
+.lem-busca__item[aria-selected="true"] { background: rgba(11, 110, 106, .14); }
+.lem-busca__vazio { padding: 8px 10px; font-size: .9rem; }
+
+/* Destaque do elemento encontrado */
+.lem-busca-destaque { outline: 3px solid #0b6e6a !important; outline-offset: 3px; }
+
+.lem-busca-dica {
+    position: fixed; right: 16px; bottom: 16px; z-index: 1080; max-width: min(22rem, calc(100vw - 32px));
+    padding: 10px 14px; border-radius: 8px; background: #14394f; color: #fff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+}
+
+/* Telas pequenas: o campo abre pelo ícone de lupa */
+@media (max-width: 767.98px) {
+    .lem-busca { display: none; }
+    .lem-busca.is-aberta {
+        display: block; position: absolute; top: 100%; left: 0; right: 0; z-index: 1050;
+        margin: 0 !important; padding: 8px 12px; background: var(--bs-body-bg);
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+    .lem-busca.is-aberta .navbar-search-field { width: 100%; }
+    .lem-busca__lista { left: 12px; right: 12px; width: auto; }
+}

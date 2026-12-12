@@ -64,6 +64,8 @@
     <link rel="stylesheet" href="{% static 'dashboard/css/visualizar-usuario.css' %}" />
     <link rel="stylesheet" href="{% static 'dashboard/css/faq.css' %}" />
 
+    <link rel="stylesheet" href="{% static 'dashboard/css/busca-nav.css' %}" />
+
     <!-- apexcharts -->
     <link
       rel="stylesheet"
@@ -100,33 +102,38 @@
 
           <!--Busca na nav-->
           <form
-            class="navbar-search d-none d-md-block ms-3"
+            class="navbar-search lem-busca ms-3"
+            id="lem-busca"
             role="search"
-            action="./pages/search-results.html"
           >
-            <label for="navbar-search-input" class="visually-hidden">Pesquisa Nav</label>
+            <label for="navbar-search-input" class="visually-hidden">Buscar funcionalidade</label>
             <div class="navbar-search-field">
               <input
                 type="search"
                 id="navbar-search-input"
                 name="q"
                 class="form-control"
-                placeholder="Busque aqui"
+                placeholder="Buscar funcionalidade…"
                 autocomplete="off"
+                role="combobox"
+                aria-controls="lem-busca-lista"
+                aria-expanded="false"
+                aria-autocomplete="list"
               />
-              <button class="navbar-search-submit" type="submit" aria-label="Submit search">
+              <button class="navbar-search-submit" type="submit" aria-label="Buscar">
                 <i class="bi bi-search" aria-hidden="true"></i>
               </button>
             </div>
+            <ul class="lem-busca__lista" id="lem-busca-lista" role="listbox" aria-label="Funcionalidades" hidden></ul>
           </form>
 
                     <!-- Ações do lado direito do cabeçalho -->
           <ul class="navbar-nav ms-auto align-items-center gap-1">
 
             <li class="nav-item d-md-none">
-              <a class="nav-link" href="./pages/search-results.html" aria-label="Search">
+              <button type="button" class="nav-link" id="lem-busca-abrir" aria-label="Abrir busca">
                 <i class="bi bi-search" aria-hidden="true"></i>
-              </a>
+              </button>
             </li>
 
                         <!--Notificações (visual apenas, sem funcionalidade por enquanto)-->
@@ -433,6 +440,7 @@
  
   <script src="{% static 'dashboard/js/index.js' %}"></script>
   <script src="{% static 'dashboard/js/scripts.js' %}"></script>
+  <script src="{% static 'dashboard/js/busca-nav.js' %}"></script>
 
 
 
