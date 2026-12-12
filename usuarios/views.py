@@ -62,10 +62,14 @@ class UsuarioLoginView(LoginView):
         return super().get(request, *args, **kwargs)
 
     def form_valid(self, form):
+        # Precisa ser lido antes do login, que atualiza o last_login
+        ja_acessou = form.get_user().last_login is not None
+
         response = super().form_valid(form)
 
         nome = form.get_user().nome_exibicao
-        saudacao = f'Bem-vindo(a), {nome}!' if nome else 'Bem-vindo(a)!'
+        boas_vindas = 'Bem-vindo(a) de volta' if ja_acessou else 'Bem-vindo(a)'
+        saudacao = f'{boas_vindas}, {nome}!' if nome else f'{boas_vindas}!'
         messages.success(self.request, saudacao)
 
         return response
