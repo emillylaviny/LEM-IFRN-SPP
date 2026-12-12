@@ -149,9 +149,13 @@
     }
 
     // Inicializa a tela que acabou de ser carregada
-    document.querySelectorAll("[data-lem-etiquetas]").forEach(function (raiz) {
-        filtrar(raiz);
-    });
+    function iniciarEtiquetas() {
+        document.querySelectorAll("[data-lem-etiquetas]").forEach(function (raiz) {
+            filtrar(raiz);
+        });
+    }
+    iniciarEtiquetas();
+    document.addEventListener("lem:conteudo-carregado", iniciarEtiquetas);
 })();
 
 /* =============================================
@@ -249,9 +253,13 @@
     }
 
     // Inicializa a tela que acabou de ser carregada
-    document.querySelectorAll("[data-lem-usuarios]").forEach(function (raiz) {
-        atualizar(raiz, 1);
-    });
+    function iniciarUsuarios() {
+        document.querySelectorAll("[data-lem-usuarios]").forEach(function (raiz) {
+            atualizar(raiz, 1);
+        });
+    }
+    iniciarUsuarios();
+    document.addEventListener("lem:conteudo-carregado", iniciarUsuarios);
 })();
 
 /* =============================================
@@ -411,9 +419,13 @@
     }
 
     // Inicializa a tela de materiais
-    document.querySelectorAll("[data-lem-materiais]").forEach(function (raiz) {
-        atualizar(raiz, 1);
-    });
+    function iniciarMateriais() {
+        document.querySelectorAll("[data-lem-materiais]").forEach(function (raiz) {
+            atualizar(raiz, 1);
+        });
+    }
+    iniciarMateriais();
+    document.addEventListener("lem:conteudo-carregado", iniciarMateriais);
 
 })();
 
@@ -793,6 +805,7 @@
     }
 
     window.initEscolas = initEscolas;
+    document.addEventListener("lem:conteudo-carregado", initEscolas);
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", initEscolas);
@@ -1235,12 +1248,16 @@
     }
 
 
-    document.querySelectorAll("[data-lem-form-usuario]").forEach(
-        function (container) {
-            iniciarInstituicoes(container);
-            iniciarRegrasSenha(container);
-        }
-    );
+    function iniciarFormUsuario() {
+        document.querySelectorAll("[data-lem-form-usuario]").forEach(
+            function (container) {
+                iniciarInstituicoes(container);
+                iniciarRegrasSenha(container);
+            }
+        );
+    }
+    iniciarFormUsuario();
+    document.addEventListener("lem:conteudo-carregado", iniciarFormUsuario);
 })();
 
 /* =============================================

@@ -1,17 +1,6 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Perguntas Frequentes</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-</head>
-<body>
-  <main class="page">
+{% load static %}
+<div class="app-content lem-faq" data-lem-faq>
+  <div class="container-fluid">
 
     <!-- Cabeçalho -->
     <header class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
@@ -19,7 +8,7 @@
         <h1 class="page-title">Perguntas Frequentes</h1>
           <p class="page-subtitle">
             Gerencie as perguntas e respostas exibidas aos usuários.
-            Total de registros: {{ faqs|length }}.
+            Total de registros: {{ faqs.paginator.count }}.
           </p>     
       </div>
       <button type="button"
@@ -39,18 +28,18 @@
         <div class="col">
           <div class="search-box">
             <i class="bi bi-search"></i>
-            <input type="search" class="form-control filter-control" placeholder="Pesquisar por pergunta ou resposta" aria-label="Pesquisar">
+            <input type="search" class="form-control filter-control" placeholder="Pesquisar por pergunta ou resposta" aria-label="Pesquisar" data-faq-busca>
           </div>
         </div>
         <div class="col-auto">
-          <select class="form-select filter-control filter-select" aria-label="Filtrar por situação">
+          <select class="form-select filter-control filter-select" aria-label="Filtrar por situação" data-faq-situacao>
             <option selected>Todas</option>
             <option>Publicadas</option>
             <option>Rascunhos</option>
           </select>
         </div>
         <div class="col-auto">
-          <select class="form-select filter-control filter-select" aria-label="Ordenar">
+          <select class="form-select filter-control filter-select" aria-label="Ordenar" data-faq-ordem>
             <option selected>Mais recentes</option>
             <option>Mais antigas</option>
           </select>
@@ -84,7 +73,7 @@
                 {% endif %}
               </td>
 
-              <td class="col-date">{{ faq.atualizada_em }}</td>
+              <td class="col-date">{{ faq.atualizada_em|date:"d/m/Y H:i" }}</td>
 
               <td class="col-actions text-nowrap">
                 <!-- Visualizar -->
@@ -132,28 +121,26 @@
       </div>
 
       <footer class="panel-footer">
-        <div class="pagination c-danger">
-            <span class="step-links">
+        <span>Página {{ faqs.number }} de {{ faqs.paginator.num_pages }}</span>
 
-                {% if faqs.has_previous %}
-                    <a href="{% url 'dashboard:faqs' %}?pagina=1">&laquo; Início</a>
-                    <a href="{% url 'dashboard:faqs' %}?pagina={{ faqs.previous_page_number }}">Anterior</a>
-                {% endif %}
+        <div class="pager">
+          {% if faqs.has_previous %}
+            <a class="btn btn-page" data-lem-navegar
+               href="{% url 'dashboard:faqs' %}?pagina={{ faqs.previous_page_number }}">Anterior</a>
+          {% else %}
+            <span class="btn btn-page disabled" aria-disabled="true">Anterior</span>
+          {% endif %}
 
-                <span class="current">
-                    Página {{ faqs.number }} de {{ faqs.paginator.num_pages }}.
-                </span>
-            </span>
-        </div>
-        <div>
-                {% if faqs.has_next %}
-                    <a href="{% url 'dashboard:faqs' %}?pagina={{ faqs.next_page_number }}">Próxima</a>
-                    <a href="{% url 'dashboard:faqs' %}?pagina={{ faqs.paginator.num_pages }}">Última &raquo;</a>
-                {% endif %}
+          {% if faqs.has_next %}
+            <a class="btn btn-page" data-lem-navegar
+               href="{% url 'dashboard:faqs' %}?pagina={{ faqs.next_page_number }}">Próxima</a>
+          {% else %}
+            <span class="btn btn-page disabled" aria-disabled="true">Próxima</span>
+          {% endif %}
         </div>
       </footer>
     </section>
-  </main>
+  </div>
 
   <!-- Modal de cadastro -->
   <div class="modal fade" id="modalNovaFaq" tabindex="-1"
@@ -369,5 +356,4 @@
 
   {% endfor %}
 
-</body>
-</html>
+</div>

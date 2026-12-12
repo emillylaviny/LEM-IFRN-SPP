@@ -75,7 +75,9 @@
           </div>
 
           <div class="lem-frm-field">
-            <label for="usr-nascimento">Data de nascimento</label>
+            <label class="lem-frm-label" for="usr-nascimento">
+              Data de nascimento <span class="lem-frm-opt">(opcional)</span>
+            </label>
             <input type="date" id="usr-nascimento" name="data_nascimento"
               class="lem-frm-input"
               value="{{ form.data_nascimento.value|date:'Y-m-d' }}">

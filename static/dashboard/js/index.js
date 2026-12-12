@@ -86,6 +86,9 @@ function injetarHTML(html) {
         scriptNovo.textContent = scriptAntigo.textContent;
         scriptAntigo.replaceWith(scriptNovo);
     });
+
+    // Avisa as telas (scripts.js) que há conteúdo novo para inicializar
+    document.dispatchEvent(new CustomEvent("lem:conteudo-carregado"));
 }
 
 window.injetarHTML = injetarHTML;
@@ -232,9 +235,9 @@ document.addEventListener("click", function(e) {
     else if (acao === "novo-material") {
         url = "/dashboard/materiais/novo/";
     } else if (acao === "editar-material") {
-        url = `/materiais/${id}/editar/`;
+        url = `/dashboard/materiais/${id}/editar/`;
     } else if (acao === "visualizar-material") {
-        url = `/materiais/${id}/visualizar/`;
+        url = `/dashboard/materiais/${id}/visualizar/`;
     } else if (acao === "voltar-materiais") {
         url = "/dashboard/materiais/";
     }
@@ -363,7 +366,7 @@ function carregarPagina(pagina, id = null) {
     switch (pagina) {
 
         case "dashboard":
-            window.location.href = "{% url 'dashboard:index' %}";
+            window.location.href = document.body.dataset.urlDashboard;
             break;
 
         case "usuarios":
@@ -453,7 +456,7 @@ function carregarPagina(pagina, id = null) {
             break;
 
         case 'visualizar':
-            carregarConteudo(`/usuarios/visualizar/${id}/`);
+            carregarConteudo(`/dashboard/usuarios/visualizar/${id}/`);
             break;
     }
 }
@@ -517,7 +520,7 @@ document.addEventListener("submit", async function (e) {
 
         if (response.status === 401) {
             alert(dados?.mensagem || "Sessão expirada.");
-            window.location.href = "{% url 'usuarios:login' %}";
+            window.location.href = document.body.dataset.urlLogin;
             return;
         }
 

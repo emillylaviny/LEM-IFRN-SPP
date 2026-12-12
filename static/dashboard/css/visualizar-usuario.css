@@ -1,16 +1,9 @@
  .lem-view-user {
         color: #263a33;
         font-family: inherit;
+        padding: 20px;
     }
 
-    .lem-view-user  {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 15px;
-        margin-bottom: 22px;
-    }
 
     .lem-view-user h3 {
         font-size: 24px;
@@ -172,7 +165,7 @@
         flex-wrap: wrap;
     }
 
-    .lem-view-user{
+    .lem-view-user .lem-btn-primary {
         display: inline-flex;
         align-items: center;
         gap: 8px;
@@ -186,7 +179,7 @@
         transition: .2s;
     }
 
-    .lem-view-user :hover {
+    .lem-view-user .lem-btn-primary:hover {
         background: #065b43;
         color: #fff;
     }

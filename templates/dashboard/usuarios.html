@@ -106,12 +106,13 @@
                 </td>
                 
                 <td>
-                  <a href="#"
-                    class="btn btn-sm"
-                    title="Visualizar usuário"
-                    onclick="carregarPagina('visualizar', {{ u.id }}); return false;">
-                      <i class="bi bi-eye"></i>
-                  </a>
+                  <button type="button"
+                          class="lem-usr-icon-btn"
+                          title="Visualizar usuário"
+                          aria-label="Visualizar {{ u.nome_completo }}"
+                          onclick="carregarPagina('visualizar', {{ u.id }});">
+                      <i class="bi bi-eye" aria-hidden="true"></i>
+                  </button>
                   <form method="POST"
                         action="{% url 'dashboard:usuario-remover' u.id %}"
                         style="display: inline;">

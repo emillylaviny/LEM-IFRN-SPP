@@ -2,11 +2,16 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from lem.forms import FAQForm
 from lem.models import Duvida, FAQ
+
+
+def _voltar_para_faq():
+    return redirect(reverse('dashboard:index') + '?pagina=perguntas')
 
 
 @login_required
@@ -28,7 +33,7 @@ def faq_cadastrar(request):
             messages.success(request, 'Pergunta cadastrada com sucesso!')
         else:
             messages.error(request, 'Não foi possível cadastrar. Verifique os campos.')
-    return redirect('dashboard:faqs')
+    return _voltar_para_faq()
 
 
 @login_required
@@ -42,7 +47,7 @@ def faq_editar(request, id):
             messages.success(request, 'Pergunta atualizada com sucesso!')
         else:
             messages.error(request, 'Não foi possível atualizar. Verifique os campos.')
-    return redirect('dashboard:faqs')
+    return _voltar_para_faq()
 
 
 @login_required
@@ -52,7 +57,7 @@ def faq_excluir(request, id):
     if request.method == 'POST':
         faq.delete()
         messages.success(request, 'Pergunta excluída com sucesso!')
-    return redirect('dashboard:faqs')
+    return _voltar_para_faq()
 
 
 @login_required
@@ -63,7 +68,7 @@ def transformar_em_faq(request, duvida_id):
 
     if not duvida.resposta.strip():
         messages.error(request, 'É necessário responder à dúvida antes de transformá-la em FAQ.')
-        return redirect('dashboard:faqs')
+        return _voltar_para_faq()
 
     FAQ.objects.update_or_create(
         duvida_origem=duvida,
@@ -81,4 +86,4 @@ def transformar_em_faq(request, duvida_id):
     duvida.save()
 
     messages.success(request, 'Pergunta adicionada às perguntas frequentes!')
-    return redirect('dashboard:faqs')
+    return _voltar_para_faq()
