@@ -1,4 +1,237 @@
 /* =============================================
+   AJAX do dashboard
+*/
+// AJAX do dashboard (estrutura da aula 16).
+//
+// Todos os eventos usam DELEGAÇÃO: o listener fica no `document` e, quando o
+// evento "borbulha" até ele, verificamos qual elemento foi acionado com
+// `closest()`. Assim:
+//  - não dá erro em telas onde o elemento não existe;
+//  - funciona com elementos inseridos depois via AJAX (o painel troca o HTML
+//    a cada tela, e não precisamos registrar os listeners de novo).
+//
+// As URLs vêm dos atributos `data-url` (ou das constantes definidas no
+// index.html, como `mensagensUrl`), porque este arquivo é estático e não
+// aceita `{% url %}`.
+//
+// Convenções do HTML:
+//   .btn-modal[data-url][data-titulo]   abre a URL no modal único
+//   .form-modal                          form dentro do modal (criar/editar/excluir)
+//   .form-pagina[data-voltar]            form que ocupa o painel (materiais, usuários)
+//   .filtros-tabela[data-alvo]           campos [name] que filtram a tabela do alvo
+//   [data-tabela][data-url]              tabela recarregada por AJAX
+//   .pagina-ajax[data-url]               botão de paginação da tabela
+
+const spinner = `
+<div class="d-flex justify-content-center align-items-center" style="height: 200px;">
+  <div class="spinner-border text-success" role="status">
+    <span class="visually-hidden">Carregando...</span>
+  </div>
+</div>`;
+
+const cabecalhoAjax = { "X-Requested-With": "XMLHttpRequest" };
+
+// ---------- Requisição ----------
+
+// fetch + tratamento padrão de autenticação/autorização (aula: erros 401 e 403).
+// Devolve a resposta; se a sessão expirou ou não há permissão, avisa e interrompe.
+function requisitar(url, opcoes = {}) {
+  opcoes.headers = { ...cabecalhoAjax, ...(opcoes.headers || {}) };
+
+  return fetch(url, opcoes).then(response => {
+    if (response.status === 401) {
+      return response.json().then(dados => {
+        alert(dados.mensagem);
+        window.location.href = document.body.dataset.urlLogin;
+        throw dados;
+      });
+    }
+    if (response.status === 403) {
+      return response.json().then(dados => {
+        meuModal.hide();
+        alert(dados.mensagem);
+        throw dados;
+      });
+    }
+    return response;
+  });
+}
+
+// Erros de rede/servidor: só avisa (as exceções 401/403 já foram tratadas acima).
+function erroDeRede(erro) {
+  if (erro && erro.mensagem) return;
+  console.error(erro);
+  alert("Não foi possível completar a operação. Verifique sua conexão e tente novamente.");
+}
+
+// ---------- Modal único ----------
+
+const meuModal = new bootstrap.Modal("#modal");
+
+// Abre o modal com um título e um conteúdo HTML.
+// O conteúdo é sempre substituído por completo, então nada "sobra" da ação anterior.
+function abrirModal(titulo, html, tamanho = "") {
+  const dialogo = document.querySelector("#modal .modal-dialog");
+  dialogo.classList.toggle("modal-lg", tamanho === "lg");
+  document.querySelector("#div-mensagens").innerHTML = ""; // mensagens antigas não ficam por cima do modal
+  document.querySelector("#modal .modal-title").innerText = titulo;
+  document.querySelector("#modal .modal-body").innerHTML = html;
+  meuModal.show();
+}
+
+// Mostra o spinner, busca o HTML da URL e coloca no corpo do modal.
+function carregarNoModal(url, titulo, tamanho = "") {
+  abrirModal(titulo, spinner, tamanho);
+  requisitar(url)
+    .then(response => response.text())
+    .then(html => {
+      document.querySelector("#modal .modal-body").innerHTML = html;
+    })
+    .catch(erro => { meuModal.hide(); erroDeRede(erro); });
+}
+
+// ---------- Mensagens (framework de mensagens do Django) ----------
+
+function buscarMensagens() {
+  return fetch(mensagensUrl, { headers: cabecalhoAjax })
+    .then(response => response.text())
+    .then(html => {
+      document.querySelector("#div-mensagens").innerHTML = html;
+      // some sozinha depois de alguns segundos
+      document.querySelectorAll("#div-mensagens .alert").forEach(alerta => {
+        setTimeout(() => bootstrap.Alert.getOrCreateInstance(alerta).close(), 6000);
+      });
+    });
+}
+
+// ---------- Tabelas (busca, filtros, paginação) ----------
+
+// Carrega o partial da tabela e guarda a consulta atual (para atualizar depois
+// de criar/editar/excluir mantendo a página e os filtros).
+function carregarTabela(tabela, url) {
+  tabela.style.opacity = "0.5";
+  return requisitar(url)
+    .then(response => response.text())
+    .then(html => {
+      tabela.innerHTML = html;
+      tabela.dataset.atual = url;
+    })
+    .catch(erroDeRede)
+    .finally(() => { tabela.style.opacity = ""; });
+}
+
+// Recarrega a tabela que estiver na tela, mantendo página e filtros.
+function atualizarTabela() {
+  const tabela = document.querySelector("#conteudoPrincipal [data-tabela]");
+  if (!tabela) return Promise.resolve();
+  return carregarTabela(tabela, tabela.dataset.atual || tabela.dataset.url);
+}
+
+// Monta a URL da tabela com os campos de filtro (sempre volta para a página 1).
+function urlDosFiltros(filtros) {
+  const tabela = document.querySelector(filtros.dataset.alvo);
+  const parametros = new URLSearchParams();
+  filtros.querySelectorAll("[name]").forEach(campo => {
+    if (campo.value) parametros.set(campo.name, campo.value);
+  });
+  const texto = parametros.toString();
+  return { tabela, url: tabela.dataset.url + (texto ? "?" + texto : "") };
+}
+
+// Busca: espera o usuário parar de digitar antes de consultar o servidor.
+let esperaBusca;
+document.addEventListener("input", function (evento) {
+  const filtros = evento.target.closest(".filtros-tabela");
+  if (!filtros || evento.target.tagName === "SELECT") return;
+  clearTimeout(esperaBusca);
+  esperaBusca = setTimeout(() => {
+    const { tabela, url } = urlDosFiltros(filtros);
+    carregarTabela(tabela, url);
+  }, 300);
+});
+
+// Selects (situação, nível, localização, ordem...)
+document.addEventListener("change", function (evento) {
+  const filtros = evento.target.closest(".filtros-tabela");
+  if (!filtros || evento.target.tagName !== "SELECT") return;
+  const { tabela, url } = urlDosFiltros(filtros);
+  carregarTabela(tabela, url);
+});
+
+// Paginação: os botões só têm data-url
+document.addEventListener("click", function (evento) {
+  const botao = evento.target.closest(".pagina-ajax[data-url]");
+  if (!botao) return;
+  evento.preventDefault();
+  carregarTabela(botao.closest("[data-tabela]"), botao.dataset.url);
+});
+
+// ---------- Modal: abrir formulários, detalhes e confirmações ----------
+
+document.addEventListener("click", function (evento) {
+  const botao = evento.target.closest(".btn-modal");
+  if (!botao) return;
+  evento.preventDefault();
+  carregarNoModal(botao.dataset.url, botao.dataset.titulo || "", botao.dataset.tamanho || "");
+});
+
+// Envio dos forms que estão no modal (criar, editar e excluir).
+// O servidor responde:
+//  - 200/201 (response.ok): deu certo -> fecha o modal e atualiza a tabela;
+//  - 400: form inválido -> o corpo da resposta é o form com os erros;
+//  - 409 e outros: a operação não pôde ser feita -> a mensagem vem em #div-mensagens.
+document.addEventListener("submit", function (evento) {
+  const form = evento.target.closest(".form-modal");
+  if (!form) return;
+  evento.preventDefault(); // evita a submissão "normal" do form
+
+  const botao = form.querySelector("[type=submit]");
+  if (botao) botao.disabled = true;
+
+  requisitar(form.action, { method: "POST", body: new FormData(form) })
+    .then(response => {
+      if (response.status === 400) {
+        return response.text().then(html => {
+          document.querySelector("#modal .modal-body").innerHTML = html;
+        });
+      }
+      meuModal.hide();
+      if (response.ok) return atualizarTabela();
+    })
+    .then(buscarMensagens)
+    .catch(erro => { if (botao) botao.disabled = false; erroDeRede(erro); });
+});
+
+// ---------- Formulários que ocupam o painel (materiais, usuários) ----------
+
+// Sucesso: volta para a lista (data-voltar). Erro 400: o servidor devolve o
+// formulário completo com os erros e ele substitui o conteúdo do painel.
+document.addEventListener("submit", function (evento) {
+  const form = evento.target.closest(".form-pagina");
+  if (!form) return;
+  evento.preventDefault();
+
+  const botao = form.querySelector("[type=submit]");
+  if (botao) botao.disabled = true;
+
+  requisitar(form.action, { method: "POST", body: new FormData(form) })
+    .then(response => {
+      if (response.ok) {
+        const nome = form.dataset.voltar;
+        return carregarPagina(nome).then(() => { buscarMensagens(); });
+      }
+      return response.text().then(html => {
+        injetarHTML(html);
+        buscarMensagens();
+        // leva o usuário até o primeiro erro do formulário
+        const erro = document.querySelector("#conteudoPrincipal .lem-frm-error, #conteudoPrincipal .lem-frm-alert");
+        if (erro) erro.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    })
+    .catch(erro => { if (botao) botao.disabled = false; erroDeRede(erro); });
+});
+
+/* =============================================
    Busca do menu lateral
 */
 (function () {
@@ -65,13 +298,6 @@ const conteudoPrincipal = document.getElementById("conteudoPrincipal");
 
 const menus = document.querySelectorAll(".nav-link[data-page]");
 
-document.addEventListener("click", function(e) {
-    const botao = e.target.closest(".lem-frm-btn--primary");
-
-});
-
-
-
 // Insere o HTML e executa os scripts das páginas carregadas
 function injetarHTML(html) {
     conteudoPrincipal.innerHTML = html;
@@ -95,24 +321,17 @@ window.injetarHTML = injetarHTML;
 
 // Carrega uma página dentro do Dashboard
 function carregarConteudo(url) {
-    return fetch(url, {
-        headers: {
-            "X-Requested-With": "XMLHttpRequest"
-        }
-    })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error("Erro HTTP: " + response.status);
-        }
-
-        return response.text();
-    })
-    .then(html => {
-        injetarHTML(html);
-    })
-    .catch(error => {
-        console.error("Erro ao carregar página:", error);
-    });
+    return requisitar(url)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Erro HTTP: " + response.status);
+            }
+            return response.text();
+        })
+        .then(html => {
+            injetarHTML(html);
+        })
+        .catch(erroDeRede);
 }
 
 // Navegação do menu lateral
@@ -142,75 +361,7 @@ if (paginaInicial) {
     }
 }
 
-document.addEventListener('click', function(event) {
-
-    const link = event.target.closest('[data-lem-navegar], [data-lem-voltar]');
-
-    if (!link) return;
-
-    event.preventDefault();
-
-    const url = link.getAttribute('href');
-
-    fetch(url)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('Erro ao carregar a página.');
-            }
-
-            return response.text();
-        })
-        .then(html => {
-            injetarHTML(html);
-        })
-        .catch(error => {
-            console.error(error);
-        });
-
-});
-
-// Visualizar informações do usuário
-document.addEventListener("click", async function(e) {
-    const botao = e.target.closest('[data-acao="ver"]');
-
-    if (!botao) return;
-
-    e.preventDefault();
-
-    const id = botao.dataset.id;
-
-    try {
-        const response = await fetch(`/usuarios/visualizar/${id}/`);
-
-        if (!response.ok) {
-            throw new Error("Erro ao carregar usuário");
-        }
-
-        const html = await response.text();
-
-        // Remove modal anterior, caso exista
-        document.getElementById("modalVisualizarUsuario")?.remove();
-
-        // Adiciona o modal ao documento
-        document.body.insertAdjacentHTML("beforeend", html);
-
-        const modalElemento = document.getElementById("modalVisualizarUsuario");
-        const modal = new bootstrap.Modal(modalElemento);
-
-        modalElemento.addEventListener("hidden.bs.modal", function() {
-            modalElemento.remove();
-        }, { once: true });
-
-        modal.show();
-
-    } catch (error) {
-        console.error("Erro ao visualizar usuário:", error);
-        alert("Não foi possível carregar as informações do usuário.");
-    }
-});
-
-
-// Navegação de cadastro, edição, visualização e retorno
+// Navegação entre as telas do painel (botões com data-acao)
 document.addEventListener("click", function(e) {
     const botao = e.target.closest("[data-acao]");
 
@@ -220,322 +371,60 @@ document.addEventListener("click", function(e) {
 
     const acao = botao.dataset.acao;
     const id = botao.dataset.id;
-    let url = "";
+    const urls = {
+        "novo-usuario": "/dashboard/usuarios/novo/",
+        "voltar-usuarios": "/dashboard/usuarios/",
+        "novo-material": "/dashboard/materiais/novo/",
+        "editar-material": `/dashboard/materiais/${id}/editar/`,
+        "voltar-materiais": "/dashboard/materiais/",
+    };
 
-    // Usuários
-    if (acao === "novo-usuario") {
-        url = "/dashboard/usuarios/formulario/";
-    } else if (acao === "editar") {
-        url = `/usuarios/editar/${id}/`;
-    } else if (acao === "voltar-usuarios") {
-        url = "/dashboard/usuarios/";
-    }
-
-    // Materiais
-    else if (acao === "novo-material") {
-        url = "/dashboard/materiais/novo/";
-    } else if (acao === "editar-material") {
-        url = `/dashboard/materiais/${id}/editar/`;
-    } else if (acao === "visualizar-material") {
-        url = `/dashboard/materiais/${id}/visualizar/`;
-    } else if (acao === "voltar-materiais") {
-        url = "/dashboard/materiais/";
-    }
-
-    if (url) {
-        carregarConteudo(url);
+    if (urls[acao]) {
+        carregarConteudo(urls[acao]);
     }
 });
 
+// Navegação das páginas (devolve a Promise para quem quiser esperar o carregamento)
+function carregarPagina(pagina) {
+    const telas = {
+        usuarios: "/dashboard/usuarios/",
+        etiquetas: "/dashboard/etiquetas/",
+        materiais: "/dashboard/materiais/",
+        perguntas: "/dashboard/perguntasfaq/",
+        escolas: "/dashboard/escolas/",
+    };
 
-// Envio do formulário de usuário
-document.addEventListener("click", function(e) {
-    const botao = e.target.closest(".lem-frm-btn--primary");
-
-    if (!botao) return;
-
-    const form = botao.closest("form") ||
-        document.querySelector("form[data-form-usuario]");
-
-    if (!form) {
-        console.error("Formulário de usuário não encontrado.");
-        return;
+    if (pagina === "dashboard") {
+        window.location.href = document.body.dataset.urlDashboard;
+        return Promise.resolve();
     }
 
-    e.preventDefault();
-
-    if (!form.reportValidity()) return;
-
-    form.requestSubmit();
-});
-
-
-// Envio do formulário de materiais
-document.addEventListener("submit", async function(e) {
-    const form = e.target.closest("form[data-form-material]");
-
-    if (!form) return;
-
-    e.preventDefault();
-
-    const botao = form.querySelector('button[type="submit"]');
-
-    if (botao) {
-        botao.disabled = true;
+    if (telas[pagina]) {
+        return carregarConteudo(telas[pagina]);
     }
 
-    try {
-        const response = await fetch(form.action, {
-            method: "POST",
-            body: new FormData(form),
-            headers: {
-                "X-Requested-With": "XMLHttpRequest"
-            }
-        });
+    const titulos = {
+        localizacao: "Localização",
+        emprestimos: "Empréstimos",
+        solicitacoes: "Solicitações",
+        visitas: "Visitas",
+        "Informações do Laboratório": "Informações do Laboratório",
+        "Horários de funcionamento": "Horários de Funcionamento",
+    };
 
-        const html = await response.text();
-
-        if (!response.ok) {
-            console.error("Resposta do servidor:", html);
-            throw new Error("Erro HTTP: " + response.status);
-        }
-
-        // Após salvar, retorna ao Dashboard na aba Materiais
-        if (response.redirected) {
-            window.location.href = response.url;
-            return;
-        }
-
-        // Se houver erros de validação, exibe novamente o formulário
-        injetarHTML(html);
-
-    } catch (error) {
-        console.error("Erro ao salvar material:", error);
-
-        if (botao) {
-            botao.disabled = false;
-        }
+    if (titulos[pagina]) {
+        conteudoPrincipal.innerHTML = `
+            <div class="app-content">
+                <div class="container-fluid">
+                    <h1>${titulos[pagina]}</h1>
+                    <p>Esta tela ainda está em desenvolvimento.</p>
+                </div>
+            </div>
+        `;
     }
-});
 
-
-document.addEventListener("submit", async function(e) {
-    const form = e.target.closest("form[data-form-usuario]");
-
-    if (!form) return;
-
-    e.preventDefault();
-
-    const botao = form.querySelector(".lem-frm-btn--primary");
-
-    if (botao) botao.disabled = true;
-
-    try {
-        const response = await fetch(form.action, {
-            method: "POST",
-            body: new FormData(form),
-            headers: {
-                "X-Requested-With": "XMLHttpRequest"
-            }
-        });
-
-        const html = await response.text();
-
-        if (!response.ok) {
-            console.error("Resposta do servidor:", html);
-            throw new Error("Erro HTTP: " + response.status);
-        }
-
-        if (response.redirected) {
-            window.location.href = response.url;
-            return;
-        }
-
-        injetarHTML(html);
-
-    } catch (error) {
-        console.error("Erro ao salvar usuário:", error);
-
-        if (botao) botao.disabled = false;
-    }
-});
-
-// Navegação das páginas
-function carregarPagina(pagina, id = null) {
-
-    switch (pagina) {
-
-        case "dashboard":
-            window.location.href = document.body.dataset.urlDashboard;
-            break;
-
-        case "usuarios":
-            carregarConteudo("/dashboard/usuarios/");
-            break;
-
-        case "etiquetas":
-            carregarConteudo("/dashboard/etiquetas/");
-            break;
-
-        case "materiais":
-            carregarConteudo("/dashboard/materiais/");
-            break;
-
-        case "perguntas":
-            carregarConteudo("/dashboard/perguntasfaq/");
-            break;
-
-        case "escolas":
-            carregarConteudo("/dashboard/escolas/");
-            break;
-
-        case "localizacao":
-            conteudoPrincipal.innerHTML = `
-                <div class="app-content">
-                    <div class="container-fluid">
-                        <h1>Localização</h1>
-                        <p>Conteúdo da página de localização.</p>
-                    </div>
-                </div>
-            `;
-            break;
-
-        case "emprestimos":
-            conteudoPrincipal.innerHTML = `
-                <div class="app-content">
-                    <div class="container-fluid">
-                        <h1>Empréstimos</h1>
-                        <p>Conteúdo da página de empréstimos.</p>
-                    </div>
-                </div>
-            `;
-            break;
-
-        case "solicitacoes":
-            conteudoPrincipal.innerHTML = `
-                <div class="app-content">
-                    <div class="container-fluid">
-                        <h1>Solicitações</h1>
-                        <p>Conteúdo da página de solicitações.</p>
-                    </div>
-                </div>
-            `;
-            break;
-
-        case "visitas":
-            conteudoPrincipal.innerHTML = `
-                <div class="app-content">
-                    <div class="container-fluid">
-                        <h1>Visitas</h1>
-                        <p>Conteúdo da página de visitas.</p>
-                    </div>
-                </div>
-            `;
-            break;
-
-        case "Informações do Laboratório":
-            conteudoPrincipal.innerHTML = `
-                <div class="app-content">
-                    <div class="container-fluid">
-                        <h1>Informações do Laboratório</h1>
-                        <p>Conteúdo das informações do laboratório.</p>
-                    </div>
-                </div>
-            `;
-            break;
-
-        case "Horários de funcionamento":
-            conteudoPrincipal.innerHTML = `
-                <div class="app-content">
-                    <div class="container-fluid">
-                        <h1>Horários de Funcionamento</h1>
-                        <p>Conteúdo dos horários de funcionamento.</p>
-                    </div>
-                </div>
-            `;
-            break;
-
-        case 'visualizar':
-            carregarConteudo(`/dashboard/usuarios/visualizar/${id}/`);
-            break;
-    }
+    return Promise.resolve();
 }
-
-function mostrarAviso(texto, tipo) {
-    document.getElementById("avisoUsuarios")?.remove();
-    const div = document.createElement("div");
-    div.id = "avisoUsuarios";
-    div.className = `alert alert-${tipo} alert-dismissible fade show`;
-    div.setAttribute("role", "alert");
-    div.textContent = texto;
-    const fechar = document.createElement("button");
-    fechar.type = "button";
-    fechar.className = "btn-close";
-    fechar.setAttribute("data-bs-dismiss", "alert");
-    fechar.setAttribute("aria-label", "Fechar");
-    div.appendChild(fechar);
-    (conteudoPrincipal.querySelector(".container-fluid") || conteudoPrincipal).prepend(div);
-}
-
-function confirmarExclusao() {
-    return new Promise(resolve => {
-        document.getElementById("modalConfirmarExclusao")?.remove();
-        document.body.insertAdjacentHTML("beforeend", `
-        <div class="modal fade" id="modalConfirmarExclusao" tabindex="-1" aria-hidden="true">
-          <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-            <div class="modal-header"><h5 class="modal-title">Excluir usuário</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
-            <div class="modal-body">Tem certeza que deseja excluir este usuário? Esta ação não pode ser desfeita.</div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-              <button type="button" class="btn btn-danger" id="btnConfirmarExclusao">Excluir</button>
-            </div></div></div></div>`);
-        const el = document.getElementById("modalConfirmarExclusao");
-        const modal = new bootstrap.Modal(el);
-        let confirmado = false;
-        el.querySelector("#btnConfirmarExclusao").addEventListener("click", () => { confirmado = true; modal.hide(); });
-        el.addEventListener("hidden.bs.modal", () => { el.remove(); resolve(confirmado); }, { once: true });
-        modal.show();
-    });
-}
-
-document.addEventListener("submit", async function (e) {
-    const form = e.target.closest('form[action*="/dashboard/usuarios/excluir/"]');
-    if (!form) return;
-    console.log("FORMULÁRIO ENCONTRADO:", form);
-
-    e.preventDefault();
-
-    if (!(await confirmarExclusao())) return;   // Cancelar = não faz nada
-
-    try {
-        const response = await fetch(form.action, {
-            method: "POST",
-            body: new FormData(form),
-            headers: { "X-Requested-With": "XMLHttpRequest", "Accept": "application/json" }
-        });
-
-        let dados = null;
-        try { dados = await response.json(); } catch (_) {}
-
-        if (response.status === 401) {
-            alert(dados?.mensagem || "Sessão expirada.");
-            window.location.href = document.body.dataset.urlLogin;
-            return;
-        }
-
-        if (!response.ok || !dados) {
-            mostrarAviso(dados?.mensagem || `Erro ao excluir (HTTP ${response.status}).`, "danger");
-            return;
-        }
-
-        await carregarConteudo("/dashboard/usuarios/");
-        mostrarAviso(dados.mensagem, "success");
-
-    } catch (erro) {
-        mostrarAviso("Falha de conexão: " + erro.message, "danger");
-    }
-});
 
 /* =============================================
    Grafico do home

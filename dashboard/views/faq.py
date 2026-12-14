@@ -1,43 +1,86 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
-from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from django.db.models import Q
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from lem.forms import FAQForm
 from lem.models import Duvida, FAQ
 
-
-def _voltar_para_faq():
-    return redirect(reverse('dashboard:index') + '?pagina=perguntas')
+from .main import paginar, painel_required, query_sem_pagina
 
 
-@login_required
-@login_required
+def _faqs_filtradas(request):
+    """Aplica busca, situação e ordenação vindas da URL (?q=&situacao=&ordem=)."""
+    faqs = FAQ.objects.all()
+
+    busca = request.GET.get('q', '').strip()
+    if busca:
+        faqs = faqs.filter(Q(pergunta__icontains=busca) | Q(resposta__icontains=busca))
+
+    situacao = request.GET.get('situacao')
+    if situacao == 'publicada':
+        faqs = faqs.filter(ativa=True)
+    elif situacao == 'rascunho':
+        faqs = faqs.filter(ativa=False)
+
+    ordem = request.GET.get('ordem')
+    if ordem == 'recentes':
+        return faqs.order_by('-atualizada_em', '-id')
+    if ordem == 'antigas':
+        return faqs.order_by('atualizada_em', 'id')
+    return faqs.order_by('ordem', 'id')
+
+
+def _contexto_tabela(request):
+    return {
+        'faqs': paginar(request, _faqs_filtradas(request), 5),
+        'query': query_sem_pagina(request),
+    }
+
+
+# ---------- Listagem ----------
+
+@painel_required
 def perguntasfaq(request):
-    lista_faqs = FAQ.objects.order_by('ordem', 'id')
-    paginator = Paginator(lista_faqs, 5)
-    faqs = paginator.get_page(request.GET.get('pagina', 1))
-    return render(request, 'dashboard/perguntasfaq.html', {'faqs': faqs})
+    """Página completa (fragmento do dashboard) com filtros + tabela."""
+    return render(request, 'dashboard/perguntasfaq.html', _contexto_tabela(request))
 
 
-@login_required
-@login_required
+@painel_required
+def ajax_tabela_faqs(request):
+    """Só a tabela, para busca, filtros, paginação e atualização."""
+    return render(request, 'dashboard/perguntasfaq.html',
+                  {**_contexto_tabela(request), 'parte': 'tabela'})
+
+
+# ---------- CRUD (formulários e detalhes abertos no modal) ----------
+
+@painel_required
 def faq_cadastrar(request):
     if request.method == 'POST':
         form = FAQForm(request.POST)
         if form.is_valid():
             form.save()
             messages.success(request, 'Pergunta cadastrada com sucesso!')
-        else:
-            messages.error(request, 'Não foi possível cadastrar. Verifique os campos.')
-    return _voltar_para_faq()
+            return JsonResponse({'mensagem': 'Pergunta cadastrada com sucesso!'}, status=201)
+        messages.error(request, 'Não foi possível cadastrar. Verifique os campos.')
+        status = 400  # o JS troca o corpo do modal pelo form com os erros
+    else:
+        form = FAQForm(initial={'ativa': True})
+        status = 200
+    return render(request, 'dashboard/perguntasfaq.html',
+                  {'form': form, 'parte': 'form'}, status=status)
 
 
-@login_required
-@login_required
+@painel_required
+def faq_detalhar(request, id):
+    faq = get_object_or_404(FAQ, id=id)
+    return render(request, 'dashboard/perguntasfaq.html', {'faq': faq, 'parte': 'detalhar'})
+
+
+@painel_required
 def faq_editar(request, id):
     faq = get_object_or_404(FAQ, id=id)
     if request.method == 'POST':
@@ -45,30 +88,34 @@ def faq_editar(request, id):
         if form.is_valid():
             form.save()
             messages.success(request, 'Pergunta atualizada com sucesso!')
-        else:
-            messages.error(request, 'Não foi possível atualizar. Verifique os campos.')
-    return _voltar_para_faq()
+            return JsonResponse({'mensagem': 'Pergunta atualizada com sucesso!'})
+        messages.error(request, 'Não foi possível atualizar. Verifique os campos.')
+        status = 400
+    else:
+        form = FAQForm(instance=faq)
+        status = 200
+    return render(request, 'dashboard/perguntasfaq.html',
+                  {'form': form, 'faq': faq, 'parte': 'form'}, status=status)
 
 
-@login_required
-@login_required
+@painel_required
 def faq_excluir(request, id):
     faq = get_object_or_404(FAQ, id=id)
     if request.method == 'POST':
         faq.delete()
         messages.success(request, 'Pergunta excluída com sucesso!')
-    return _voltar_para_faq()
+        return JsonResponse({'mensagem': 'Pergunta excluída com sucesso!'})
+    return render(request, 'dashboard/perguntasfaq.html', {'faq': faq, 'parte': 'remover'})
 
 
-@login_required
-@login_required
+@painel_required
 @require_POST
 def transformar_em_faq(request, duvida_id):
     duvida = get_object_or_404(Duvida, id=duvida_id)
 
     if not duvida.resposta.strip():
         messages.error(request, 'É necessário responder à dúvida antes de transformá-la em FAQ.')
-        return _voltar_para_faq()
+        return JsonResponse({'mensagem': 'A dúvida ainda não foi respondida.'}, status=400)
 
     FAQ.objects.update_or_create(
         duvida_origem=duvida,
@@ -86,4 +133,4 @@ def transformar_em_faq(request, duvida_id):
     duvida.save()
 
     messages.success(request, 'Pergunta adicionada às perguntas frequentes!')
-    return _voltar_para_faq()
+    return JsonResponse({'mensagem': 'Pergunta adicionada às perguntas frequentes!'}, status=201)

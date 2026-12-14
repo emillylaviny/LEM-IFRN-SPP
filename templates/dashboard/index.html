@@ -78,6 +78,11 @@
   <body class="layout-fixed sidebar-expand-lg bg-body-tertiary"
       data-url-dashboard="{% url 'dashboard:index' %}"
       data-url-login="{% url 'usuarios:login' %}">
+
+  <!-- Mensagens do Django: carregadas por AJAX (buscarMensagens) depois de cada ação -->
+  <div id="div-mensagens">
+    {% include 'partials/_messages.html' %}
+  </div>
     <!--begin::Envoltório do Aplicativo-->
     <div class="app-wrapper">
       <!--begin::Header-->
@@ -285,7 +290,6 @@
                 <symbol id="lem-i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
               </defs>
             </svg>
-            {% include 'partials/_messages.html' %}
 
             <div class="d-grid g4">
               <div class="card stat"><div class="tile"><svg><use href="#lem-i-box"/></svg></div><div><div class="lb">Materiais cadastrados</div><div class="nm">248</div></div></div>
@@ -438,6 +442,23 @@
   ></script>
   <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.min.js" crossorigin="anonymous"></script>
  
+  <!-- Modal único, usado por todas as telas. O conteúdo é carregado via AJAX. -->
+  <div class="modal fade" id="modal" tabindex="-1" aria-labelledby="modal-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modal-titulo"></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // URLs usadas pelo JavaScript estático (arquivos .js não passam pelo Django)
+    const mensagensUrl = "{% url 'dashboard:ajax-mensagens' %}";
+  </script>
   <script src="{% static 'dashboard/js/index.js' %}"></script>
   <script src="{% static 'dashboard/js/scripts.js' %}"></script>
   <script src="{% static 'dashboard/js/busca-nav.js' %}"></script>

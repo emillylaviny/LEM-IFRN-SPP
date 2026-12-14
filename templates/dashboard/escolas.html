@@ -1,324 +1,206 @@
-
 {% load static %}
+{% comment %}
+  A view escolhe o trecho pela variável `parte`: tabela, form, detalhar, remover.
+  Sem `parte`, a tela completa é montada.
+{% endcomment %}
+{% if not parte %}
+<div id="lem-esc">
 
+    <div class="e-head">
+        <div>
+            <h2>Instituições</h2>
+            <p class="e-sub">
+                Consulte, cadastre e mantenha as instituições vinculadas ao laboratório.
+            </p>
+        </div>
 
-<div id="lem-esc"
-     data-url-editar="{% url 'dashboard:escola-editar' 0 %}"
-     data-url-criar="{% url 'dashboard:escola-criar' %}">
+        <button type="button" class="btn btn-p btn-modal" id="e-novo"
+                data-url="{% url 'dashboard:escola-criar' %}"
+                data-titulo="Nova instituição">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            Nova instituição
+        </button>
+    </div>
 
-    <!-- ÍCONES -->
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-        <defs>
-            <symbol id="lem-e-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="7"/>
-                <path d="M20 20l-3.5-3.5"/>
-            </symbol>
+    <div class="e-card">
 
-            <symbol id="lem-e-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 5v14M5 12h14"/>
-            </symbol>
+        <!-- Filtros: o JS envia estes campos para a tabela (AJAX) -->
+        <div class="e-bar filtros-tabela" data-alvo="#tabela-escolas">
+            <label class="e-search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input id="e-q" name="q" type="search"
+                       placeholder="Pesquisar por nome ou cidade"
+                       aria-label="Pesquisar instituições">
+            </label>
 
-            <symbol id="lem-e-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 20h4L19 9l-4-4L4 16z"/>
-                <path d="M13.5 6.5l4 4"/>
-            </symbol>
-        </defs>
-    </svg>
+            <select id="e-sit" name="situacao" aria-label="Filtrar por situação">
+                <option value="">Todas as situações</option>
+                <option value="ativa">Ativas</option>
+                <option value="inativa">Inativas</option>
+            </select>
+        </div>
 
-    <!-- TELA DE LISTAGEM -->
-    <section id="e-tela-lista">
+        <!-- Tabela: recarregada por AJAX a partir de data-url -->
+        <div id="tabela-escolas" data-tabela data-url="{% url 'dashboard:ajax-tabela-escolas' %}">
+{% endif %}
 
-        <div class="e-head">
-            <div>
-                <h2>Instituições</h2>
-                <p class="e-sub">
-                    Consulte, cadastre e mantenha as instituições vinculadas ao laboratório.
-                </p>
+{# ---------- Tabela + paginação ---------- #}
+{% if not parte or parte == 'tabela' %}
+<div class="e-table">
+  <table>
+    <thead>
+      <tr>
+        <th>Instituição</th>
+        <th>Cidade</th>
+        <th>Situação</th>
+        <th class="r">Ações</th>
+      </tr>
+    </thead>
+
+    <tbody id="e-body">
+      {% for escola in escolas %}
+        <tr>
+          <td>
+            <div class="who">
+              <span class="av">{{ escola.nome|first|upper }}</span>
+              <div><b>{{ escola.nome }}</b></div>
             </div>
+          </td>
 
-            <button type="button" class="btn btn-p" id="e-novo">
-                <svg class="i"><use href="#lem-e-plus"/></svg>
-                Nova instituição
+          <td>{{ escola.cidade_escola }}</td>
+
+          <td>
+            {% if escola.ativa %}<span class="pill on">Ativa</span>
+            {% else %}<span class="pill off">Inativa</span>{% endif %}
+          </td>
+
+          <td class="r">
+            <button type="button" data-url="{% url 'dashboard:escola-detalhar' escola.id %}" class="ib btn-modal"
+               data-titulo="Dados da instituição" aria-label="Visualizar" title="Visualizar">
+              <i class="bi bi-eye"></i>
             </button>
-        </div>
-
-        {% if messages %}
-            {% for message in messages %}
-                <div class="e-message" role="alert">
-                    <span>{{ message }}</span>
-
-                    <button
-                        type="button"
-                        class="e-message-close"
-                        aria-label="Fechar mensagem"
-                        title="Fechar"
-                    >
-                        &times;
-                    </button>
-                </div>
-            {% endfor %}
-        {% endif %}
-
-        <div class="e-card">
-
-            <div class="e-bar">
-                <label class="e-search">
-                    <svg class="i"><use href="#lem-e-search"/></svg>
-                    <input
-                        id="e-q"
-                        type="search"
-                        placeholder="Pesquisar por nome ou cidade"
-                        aria-label="Pesquisar instituições"
-                    >
-                </label>
-
-                <select id="e-sit" aria-label="Filtrar por situação">
-                    <option value="">Todas as situações</option>
-                    <option value="Ativa">Ativas</option>
-                    <option value="Inativa">Inativas</option>
-                </select>
-            </div>
-
-            <div class="e-table">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Instituição</th>
-                            <th>Cidade</th>
-                            <th>Situação</th>
-                            <th class="r">Ações</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="e-body">
-                        {% for escola in escolas %}
-                            <tr
-                                data-id="{{ escola.id }}"
-                                data-nome="{{ escola.nome|escape }}"
-                                data-cidade="{{ escola.cidade_escola|escape }}"
-                                data-ativa="{{ escola.ativa|yesno:'true,false' }}"
-                            >
-                                <td>
-                                    <div class="who">
-                                        <span class="av">{{ escola.nome|first|upper }}</span>
-                                        <div><b>{{ escola.nome }}</b></div>
-                                    </div>
-                                </td>
-
-                                <td>{{ escola.cidade_escola }}</td>
-
-                                <td>
-                                    {% if escola.ativa %}
-                                        <span class="pill on">Ativa</span>
-                                    {% else %}
-                                        <span class="pill off">Inativa</span>
-                                    {% endif %}
-                                </td>
-
-                                <td class="r">
-                                    <button
-                                        type="button"
-                                        class="ib"
-                                        data-a="ver"
-                                        data-id="{{ escola.id }}"
-                                        aria-label="Visualizar"
-                                        title="Visualizar"
-                                    >
-                                        <i class="bi bi-eye"></i>
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        class="ib"
-                                        data-a="edit"
-                                        data-id="{{ escola.id }}"
-                                        aria-label="Editar"
-                                        title="Editar"
-                                    >
-                                        <i class="bi bi-pencil"></i>
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        class="ib del"
-                                        data-a="del"
-                                        data-id="{{ escola.id }}"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#modalExcluirEscola{{ escola.id }}"
-                                        aria-label="Excluir"
-                                        title="Excluir"
-                                    >
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                        {% empty %}
-                            <tr class="e-empty">
-                                <td colspan="4">Nenhuma instituição cadastrada.</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="e-foot">
-                <span id="e-info"></span>
-
-                <div>
-                    <button type="button" class="btn" id="e-prev">Anterior</button>
-                    <button type="button" class="btn" id="e-next">Próxima</button>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- TELA DE CADASTRO E EDIÇÃO -->
-    <section id="e-tela-form" class="e-page" hidden>
-
-        <div class="e-page-head">
-            <div>
-                <h3 id="e-form-t">Nova instituição</h3>
-                <p>Preencha os campos abaixo para cadastrar a instituição.</p>
-            </div>
-        </div>
-
-        <form id="e-form" method="POST" action="{% url 'dashboard:escola-criar' %}">
-            {% csrf_token %}
-
-            <input type="hidden" id="f-id" name="id">
-
-            <div class="fg">
-                <div class="fld full">
-                    <label for="f-nome">Nome da instituição <i>*</i></label>
-                    <input id="f-nome" name="nome" required maxlength="150">
-                </div>
-
-                <div class="fld full">
-                    <label for="f-cidade">Cidade <i>*</i></label>
-                    <input
-                        id="f-cidade"
-                        name="cidade_escola"
-                        required
-                        maxlength="150"
-                    >
-                </div>
-
-                <div class="fld full">
-                    <label for="f-situacao">Situação</label>
-                    <select id="f-situacao" name="ativa">
-                        <option value="True">Ativa</option>
-                        <option value="False">Inativa</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="e-page-actions">
-                <button type="button" class="btn" id="e-form-cancelar">
-                    Cancelar
-                </button>
-
-                <button type="submit" class="btn btn-p" id="e-salvar">
-                    Salvar instituição
-                </button>
-            </div>
-        </form>
-    </section>
-
-    <!-- TELA DE VISUALIZAÇÃO -->
-    <section id="e-tela-ver" class="e-page" hidden>
-
-        <div class="e-page-head">
-            <div>
-                <h3>Dados da instituição</h3>
-                <p>Consulte as informações cadastradas.</p>
-            </div>
-        </div>
-
-        <dl id="e-ver-dl" class="e-detail"></dl>
-
-        <div class="e-page-actions">
-            <button type="button" class="btn" id="e-ver-voltar">
-                Voltar
+            <button type="button" data-url="{% url 'dashboard:escola-editar' escola.id %}" class="ib btn-modal"
+               data-titulo="Editar instituição" aria-label="Editar" title="Editar">
+              <i class="bi bi-pencil"></i>
             </button>
-
-            <button type="button" class="btn btn-p" id="e-ver-edit">
-                <svg class="i"><use href="#lem-e-edit"/></svg>
-                Editar instituição
+            <button type="button" data-url="{% url 'dashboard:escola-remover' escola.id %}" class="ib del btn-modal"
+               data-titulo="Excluir instituição" aria-label="Excluir" title="Excluir">
+              <i class="bi bi-trash"></i>
             </button>
-        </div>
-    </section>
-
-    <!-- MODAIS DE EXCLUSÃO -->
-    {% for escola in escolas %}
-        <div
-            class="modal fade"
-            id="modalExcluirEscola{{ escola.id }}"
-            tabindex="-1"
-            aria-labelledby="tituloExcluirEscola{{ escola.id }}"
-            aria-hidden="true"
-        >
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-
-                    <div class="modal-header">
-                        <h5
-                            class="modal-title"
-                            id="tituloExcluirEscola{{ escola.id }}"
-                        >
-                            Excluir instituição
-                        </h5>
-
-                        <button
-                            type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal"
-                            aria-label="Fechar"
-                        ></button>
-                    </div>
-
-                    <div class="modal-body">
-                        Tem certeza de que deseja excluir
-                        <strong>{{ escola.nome }}</strong>?
-
-                        Esta ação não pode ser desfeita.
-
-                        <p class="mt-2 mb-0 text-muted">
-                            Se a instituição possuir usuários vinculados,
-                            ela não poderá ser excluída. Nesse caso,
-                            será necessário desativá-la.
-                        </p>
-                    </div>
-
-                    <div class="modal-footer">
-                        <button
-                            type="button"
-                            class="btn btn-secondary"
-                            data-bs-dismiss="modal"
-                        >
-                            Cancelar
-                        </button>
-
-                        <form
-                            method="POST"
-                            action="{% url 'dashboard:escola-remover' escola.id %}"
-                            data-form-excluir-escola
-                        >
-                            {% csrf_token %}
-
-                            <button
-                                type="submit"
-                                class="btn btn-danger"
-                            >
-                                Excluir instituição
-                            </button>
-                        </form>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-    {% endfor %}
-
+          </td>
+        </tr>
+      {% empty %}
+        <tr class="e-empty">
+          <td colspan="4">Nenhuma instituição encontrada.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 
+<div class="e-foot">
+  <span>
+    {{ escolas.paginator.count }} registro{{ escolas.paginator.count|pluralize }} — página {{ escolas.number }} de {{ escolas.paginator.num_pages }}
+  </span>
 
+  <div class="">
+    {% if escolas.has_previous %}
+      <button type="button" class="btn pagina-ajax"
+              data-url="{% url 'dashboard:ajax-tabela-escolas' %}?{{ query }}pagina={{ escolas.previous_page_number }}">Anterior</button>
+    {% else %}
+      <button type="button" class="btn" disabled>Anterior</button>
+    {% endif %}
+
+    {% if escolas.has_next %}
+      <button type="button" class="btn pagina-ajax"
+              data-url="{% url 'dashboard:ajax-tabela-escolas' %}?{{ query }}pagina={{ escolas.next_page_number }}">Próxima</button>
+    {% else %}
+      <button type="button" class="btn" disabled>Próxima</button>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if not parte %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{# ---------- Conteúdo do modal ---------- #}
+{% if parte == 'form' %}
+<form method="post"
+      class="form-modal"
+      action="{% if escola %}{% url 'dashboard:escola-editar' escola.id %}{% else %}{% url 'dashboard:escola-criar' %}{% endif %}"
+      novalidate>
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <div class="mb-3">
+    <label for="{{ form.nome.id_for_label }}" class="form-label">{{ form.nome.label }}</label>
+    {{ form.nome }}
+    {% for erro in form.nome.errors %}<div class="text-danger small mt-1">{{ erro }}</div>{% endfor %}
+  </div>
+
+  <div class="mb-3">
+    <label for="{{ form.cidade_escola.id_for_label }}" class="form-label">{{ form.cidade_escola.label }}</label>
+    {{ form.cidade_escola }}
+    {% for erro in form.cidade_escola.errors %}<div class="text-danger small mt-1">{{ erro }}</div>{% endfor %}
+  </div>
+
+  <div class="form-check mb-4">
+    {{ form.ativa }}
+    <label class="form-check-label" for="{{ form.ativa.id_for_label }}">{{ form.ativa.label }}</label>
+  </div>
+
+  <div class="d-flex justify-content-end gap-2">
+    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+    <button type="submit" class="btn btn-primary">{% if escola %}Salvar alterações{% else %}Salvar instituição{% endif %}</button>
+  </div>
+</form>
+{% elif parte == 'detalhar' %}
+<dl class="row mb-3">
+  <dt class="col-sm-4">Instituição</dt>
+  <dd class="col-sm-8">{{ escola.nome }}</dd>
+
+  <dt class="col-sm-4">Cidade</dt>
+  <dd class="col-sm-8">{{ escola.cidade_escola|default:"Não informada" }}</dd>
+
+  <dt class="col-sm-4">Situação</dt>
+  <dd class="col-sm-8">
+    {% if escola.ativa %}<span class="badge text-bg-success">Ativa</span>
+    {% else %}<span class="badge text-bg-secondary">Inativa</span>{% endif %}
+  </dd>
+
+  <dt class="col-sm-4">Usuários vinculados</dt>
+  <dd class="col-sm-8">{{ total_usuarios }}</dd>
+</dl>
+
+<div class="d-flex justify-content-end gap-2">
+  <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Fechar</button>
+  <button type="button" data-url="{% url 'dashboard:escola-editar' escola.id %}" class="btn btn-primary btn-modal"
+     data-titulo="Editar instituição">Editar instituição</button>
+</div>
+{% elif parte == 'remover' %}
+<form method="post" class="form-modal" action="{% url 'dashboard:escola-remover' escola.id %}">
+  {% csrf_token %}
+  <p>Tem certeza de que deseja excluir <strong>{{ escola.nome }}</strong>? Esta ação não pode ser desfeita.</p>
+
+  {% if total_usuarios %}
+    <div class="alert alert-warning py-2 small">
+      Esta instituição tem {{ total_usuarios }} usuário{{ total_usuarios|pluralize }} vinculado{{ total_usuarios|pluralize }}
+      e não poderá ser excluída. Desative-a em vez de excluir.
+    </div>
+  {% else %}
+    <p class="text-muted small">Se a instituição possuir usuários vinculados, ela não poderá ser excluída.</p>
+  {% endif %}
+
+  <div class="d-flex justify-content-end gap-2">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+    <button type="submit" class="btn btn-danger">Excluir instituição</button>
+  </div>
+</form>
+{% endif %}

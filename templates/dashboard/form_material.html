@@ -7,7 +7,7 @@
 
     <div class="lem-frm-header">
       <div>
-        <h1 class="lem-frm-title">Cadastro de Material</h1>
+        <h1 class="lem-frm-title">{{ titulo|default:"Cadastro de Material" }}</h1>
         <p class="lem-frm-subtitle">Campos marcados com <span aria-hidden="true">*</span> são obrigatórios.</p>
       </div>
       <button type="button" class="lem-frm-btn" data-acao="voltar-materiais">
@@ -17,15 +17,16 @@
 
     {% if form.errors %}
       <div class="lem-frm-alert" role="alert">
-        Não foi possível cadastrar o material. Corrija os campos indicados abaixo.
+        Não foi possível salvar o material. Corrija os campos indicados abaixo.
         {{ form.non_field_errors }}
       </div>
     {% endif %}
 
     <form method="post"
-          action="{% url 'dashboard:material-criar' %}"
+          action="{% if material %}{% url 'dashboard:material-editar' material.id %}{% else %}{% url 'dashboard:material-criar' %}{% endif %}"
           enctype="multipart/form-data"
-          data-form-material>
+          class="form-pagina"
+          data-voltar="materiais">
       {% csrf_token %}
 
       <section class="lem-frm-card">
@@ -60,12 +61,18 @@
           {% include "dashboard/partials/_campo_form.html" with campo=form.quantidade %}
           {% include "dashboard/partials/_campo_form.html" with campo=form.quantidade_disponivel %}
           {% include "dashboard/partials/_campo_form.html" with campo=form.imagem %}
+          <div class="lem-frm-field lem-frm-field--full">
+            <label class="lem-frm-label" for="{{ form.ativo.id_for_label }}">
+              {{ form.ativo }} Material ativo (disponível para empréstimo)
+            </label>
+            {% for erro in form.ativo.errors %}<p class="lem-frm-error">{{ erro }}</p>{% endfor %}
+          </div>
         </div>
       </section>
 
       <div class="lem-frm-actions">
         <button type="button" class="lem-frm-btn" data-acao="voltar-materiais">Cancelar</button>
-        <button type="submit" class="lem-frm-btn lem-frm-btn--primary">Cadastrar material</button>
+        <button type="submit" class="lem-frm-btn lem-frm-btn--primary">{{ botao|default:"Cadastrar material" }}</button>
       </div>
     </form>
 

@@ -505,37 +505,31 @@
                     Escreva sua dúvida e nossa equipe responderá em breve.
                 </p>
 
-                <form method="POST" action="{% url 'website:index' %}" novalidate>
-                    {% csrf_token %}
+                <div id="form-duvida-container">
+                    <form method="POST" action="{% url 'lem:duvida-enviar' %}" class="form-duvida" novalidate>
+                        {% csrf_token %}
 
-                    <input type="hidden" name="enviar_duvida" value="1">
+                        <label for="{{ form_duvida.pergunta.id_for_label }}" class="dv-modal-label">
+                            {{ form_duvida.pergunta.label }}
+                        </label>
 
-                    <label for="{{ form_duvida.pergunta.id_for_label }}"
-                          class="dv-modal-label">
-                        {{ form_duvida.pergunta.label }}
-                    </label>
+                        {{ form_duvida.pergunta }}
 
-                    {{ form_duvida.pergunta }}
+                        {% for erro in form_duvida.pergunta.errors %}
+                            <p class="dv-modal-erro">{{ erro }}</p>
+                        {% endfor %}
 
-                    {% for erro in form_duvida.pergunta.errors %}
-                        <p class="dv-modal-erro">{{ erro }}</p>
-                    {% endfor %}
+                        <div class="dv-modal-acoes">
+                            <button type="button" class="dv-modal-voltar" id="cancelar-modal-duvida">
+                                Voltar
+                            </button>
 
-                    <div class="dv-modal-acoes">
-
-                        <button type="button"
-                                class="dv-modal-voltar"
-                                id="cancelar-modal-duvida">
-                            Voltar
-                        </button>
-
-                        <button type="submit"
-                                class="dv-modal-enviar">
-                            Enviar pergunta
-                        </button>
-
-                    </div>
-                </form>
+                            <button type="submit" class="dv-modal-enviar">
+                                Enviar pergunta
+                            </button>
+                        </div>
+                    </form>
+                </div>
 
             </div>
         </div>
@@ -562,4 +556,8 @@
 <script src="{% static 'website/js/carrossel.js' %}"></script>
 <script src="{% static 'website/js/duvidas-busca.js' %}"></script>
 <script src="{% static 'website/js/faq-acordeao.js' %}"></script>
+<script>
+  const mensagensUrl = "{% url 'lem:ajax-mensagens' %}";
+</script>
+<script src="{% static 'website/js/duvidas-ajax.js' %}"></script>
 {% endblock %}

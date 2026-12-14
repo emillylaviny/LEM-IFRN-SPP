@@ -1,10 +1,9 @@
-
-{% block content %}
-<div class="app-content lem-mat"
-     data-lem-materiais
-     data-total="{{ materiais|length }}">
-
-    {% include 'partials/_messages.html' %}
+{% comment %}
+  A view escolhe o trecho pela variável `parte`: tabela, detalhar, remover.
+  Sem `parte`, a tela completa é montada.
+{% endcomment %}
+{% if not parte %}
+<div class="app-content lem-mat" data-lem-materiais>
   <div class="container-fluid">
 
     <!-- Cabeçalho -->
@@ -37,12 +36,13 @@
     <div class="lem-mat-card">
 
       <!-- Busca e filtros -->
-      <div class="lem-mat-toolbar">
+      <div class="lem-mat-toolbar filtros-tabela" data-alvo="#tabela-materiais">
 
         <div class="lem-mat-search">
           <i class="bi bi-search" aria-hidden="true"></i>
 
           <input type="search"
+                 name="q"
                  class="lem-mat-input"
                  data-mat-busca
                  placeholder="Pesquisar por nome, código ou conceito matemático"
@@ -51,6 +51,7 @@
 
         <div class="lem-mat-filter">
           <select class="lem-mat-select"
+                  name="nivel"
                   data-mat-nivel
                   aria-label="Filtrar por nível">
 
@@ -65,6 +66,7 @@
 
         <div class="lem-mat-filter">
           <select class="lem-mat-select"
+                  name="local"
                   data-mat-local
                   aria-label="Filtrar por localização">
 
@@ -79,224 +81,277 @@
 
       </div>
 
-      <!-- Tabela -->
-      <div class="lem-mat-table-wrap">
+      <!-- Tabela: recarregada por AJAX a partir de data-url -->
+      <div id="tabela-materiais" data-tabela data-url="{% url 'dashboard:ajax-tabela-materiais' %}">
+{% endif %}
 
-        <table class="lem-mat-table">
+{# ---------- Tabela + paginação ---------- #}
+{% if not parte or parte == 'tabela' %}
+<div class="lem-mat-table-wrap">
 
-          <thead>
-            <tr>
-              <th scope="col">Material</th>
-              <th scope="col">Código</th>
-              <th scope="col">Conceito</th>
-              <th scope="col">Nível / Série</th>
-              <th scope="col">Localização</th>
-              <th scope="col">Disponibilidade</th>
-              <th scope="col">Ações</th>
-            </tr>
-          </thead>
+  <table class="lem-mat-table">
+    <thead>
+      <tr>
+        <th scope="col">Material</th>
+        <th scope="col">Código</th>
+        <th scope="col">Conceito</th>
+        <th scope="col">Nível / Série</th>
+        <th scope="col">Localização</th>
+        <th scope="col">Disponibilidade</th>
+        <th scope="col">Ações</th>
+      </tr>
+    </thead>
 
-          <tbody>
+    <tbody>
+      {% for m in materiais %}
+        <tr>
+          <td>
+            <div class="lem-mat-name">
+              <span class="lem-mat-thumb">
+                {% if m.imagem %}
+                  <img src="{{ m.imagem.url }}" alt="Imagem de {{ m.nome }}" class="lem-mat-thumb-img">
+                {% else %}
+                  <i class="bi bi-image" aria-hidden="true"></i>
+                {% endif %}
+              </span>
+              <span>{{ m.nome }}</span>
+            </div>
+          </td>
 
-            {% for m in materiais %}
+          <td><span class="lem-mat-code">{{ m.codigo }}</span></td>
 
-              <tr data-mat-linha
-                  data-busca="{{ m.nome }} {{ m.codigo }} {{ m.conceito_matematico }}"
-                  data-nivel="{{ m.nivel }}"
-                  data-local="{{ m.localizacao_id|default_if_none:'' }}">
+          <td>{{ m.conceito_matematico|default:"—" }}</td>
 
-                <td>
-                  <div class="lem-mat-name">
+          <td class="lem-mat-nowrap">
+            {{ m.nivel|default:"—" }}
+            {% if m.series %}<span class="lem-mat-sub">{{ m.series }}</span>{% endif %}
+          </td>
 
-                      <span class="lem-mat-thumb">
-                          {% if m.imagem %}
-                              <img src="{{ m.imagem.url }}"
-                                  alt="Imagem de {{ m.nome }}"
-                                  class="lem-mat-thumb-img">
-                          {% else %}
-                              <i class="bi bi-image" aria-hidden="true"></i>
-                          {% endif %}
-                      </span>
+          <td>{{ m.localizacao.nome|default:"—" }}</td>
 
-                      <span>{{ m.nome }}</span>
+          <td class="lem-mat-stock">
+            <strong>{{ m.quantidade_disponivel }}</strong>
+            <span class="lem-mat-stock-total">/ {{ m.quantidade }} disponíveis</span>
+            <span class="lem-mat-sub">{{ m.emprestados }} emprestado(s)</span>
+          </td>
 
-                  </div>
-                </td>
+          <td>
+            <!-- Visualizar (abre no modal) -->
+            <button type="button" class="lem-mat-icon-btn btn-modal"
+                    data-url="{% url 'dashboard:material-detalhar' m.id %}"
+                    data-titulo="Detalhes do material" data-tamanho="lg"
+                    aria-label="Visualizar {{ m.nome }}" title="Visualizar">
+              <i class="bi bi-eye" aria-hidden="true"></i>
+            </button>
 
-                <td>
-                  <span class="lem-mat-code">{{ m.codigo }}</span>
-                </td>
+            <!-- Editar (carrega o formulário no painel) -->
+            <button type="button" class="lem-mat-icon-btn"
+                    data-acao="editar-material" data-id="{{ m.id }}"
+                    aria-label="Editar {{ m.nome }}" title="Editar">
+              <i class="bi bi-pencil" aria-hidden="true"></i>
+            </button>
 
-                <td>
-                  {{ m.conceito_matematico|default:"—" }}
-                </td>
+            <!-- Excluir (confirmação no modal) -->
+            <button type="button" class="lem-mat-icon-btn lem-mat-icon-btn--danger btn-modal"
+                    data-url="{% url 'dashboard:material-remover' m.id %}"
+                    data-titulo="Excluir material"
+                    aria-label="Excluir {{ m.nome }}" title="Excluir">
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </button>
+          </td>
+        </tr>
+      {% empty %}
+        <tr class="lem-mat-empty">
+          <td colspan="7">Nenhum material encontrado.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 
-                <td class="lem-mat-nowrap">
-                  {{ m.nivel|default:"—" }}
+</div>
 
-                  {% if m.series %}
-                    <span class="lem-mat-sub">{{ m.series }}</span>
-                  {% endif %}
-                </td>
+<div class="lem-mat-footer">
+  <span>
+    {{ materiais.paginator.count }} registro{{ materiais.paginator.count|pluralize }} — página {{ materiais.number }} de {{ materiais.paginator.num_pages }}
+  </span>
 
-                <td>
-                  {{ m.localizacao.nome|default:"—" }}
-                </td>
+  <div class="lem-mat-pager">
+    {% if materiais.has_previous %}
+      <button type="button" class="lem-mat-page-btn pagina-ajax"
+              data-url="{% url 'dashboard:ajax-tabela-materiais' %}?{{ query }}pagina={{ materiais.previous_page_number }}">Anterior</button>
+    {% else %}
+      <button type="button" class="lem-mat-page-btn" disabled>Anterior</button>
+    {% endif %}
 
-                <td class="lem-mat-stock">
-                  <strong>{{ m.quantidade_disponivel }}</strong>
+    {% if materiais.has_next %}
+      <button type="button" class="lem-mat-page-btn pagina-ajax"
+              data-url="{% url 'dashboard:ajax-tabela-materiais' %}?{{ query }}pagina={{ materiais.next_page_number }}">Próxima</button>
+    {% else %}
+      <button type="button" class="lem-mat-page-btn" disabled>Próxima</button>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
 
-                  <span class="lem-mat-stock-total">
-                    / {{ m.quantidade }} disponíveis
-                  </span>
-
-                  <span class="lem-mat-sub">
-                    {{ m.emprestados }} emprestado(s)
-                  </span>
-                </td>
-
-                <td>
-
-                  <!-- Visualizar -->
-                  <button type="button"
-                          class="lem-mat-icon-btn"
-                          data-acao="visualizar-material"
-                          data-id="{{ m.id }}"
-                          aria-label="Visualizar {{ m.nome }}"
-                          title="Visualizar">
-
-                    <i class="bi bi-eye" aria-hidden="true"></i>
-                  </button>
-
-                  <!-- Editar -->
-                  <button type="button"
-                          class="lem-mat-icon-btn"
-                          data-acao="editar-material"
-                          data-id="{{ m.id }}"
-                          aria-label="Editar {{ m.nome }}"
-                          title="Editar">
-
-                    <i class="bi bi-pencil" aria-hidden="true"></i>
-                  </button>
-
-                  <!-- Excluir -->
-                  <button type="button"
-                          class="lem-mat-icon-btn lem-mat-icon-btn--danger"
-                          data-bs-toggle="modal"
-                          data-bs-target="#modalExcluirMaterial{{ m.id }}"
-                          aria-label="Excluir {{ m.nome }}"
-                          title="Excluir">
-
-                    <i class="bi bi-trash" aria-hidden="true"></i>
-                  </button>
-
-                </td>
-              </tr>
-
-            {% endfor %}
-
-            <!-- Mensagem de tabela vazia -->
-            <tr class="lem-mat-empty" data-mat-vazio hidden>
-              <td colspan="7">
-                Nenhum material cadastrado.
-              </td>
-            </tr>
-
-          </tbody>
-        </table>
-
-      </div>
-
-      <!-- Rodapé -->
-      <div class="lem-mat-footer">
-
-        <span data-mat-contagem></span>
-
-        <div class="lem-mat-pager">
-          <button type="button"
-                  class="lem-mat-page-btn"
-                  data-mat-anterior
-                  disabled>
-            Anterior
-          </button>
-
-          <button type="button"
-                  class="lem-mat-page-btn"
-                  data-mat-proxima
-                  disabled>
-            Próxima
-          </button>
-        </div>
-
+{% if not parte %}
       </div>
 
     </div>
   </div>
 
-<!-- Modal de exclusão -->
-{% for m in materiais %}
+</div>
+{% endif %}
 
-<div class="modal fade"
-     id="modalExcluirMaterial{{ m.id }}"
-     tabindex="-1"
-     aria-labelledby="tituloExcluirMaterial{{ m.id }}"
-     aria-hidden="true">
+{# ---------- Conteúdo do modal ---------- #}
+{% if parte == 'detalhar' %}
+<div id="visualizar-material">
 
-    <div class="modal-dialog modal-dialog-centered lem-confirm-dialog">
+    <div class="vm-card">
 
-        <div class="modal-content lem-confirm-content">
-
-            <div class="modal-header lem-confirm-header">
-
-                <h5 class="modal-title lem-confirm-title"
-                    id="tituloExcluirMaterial{{ m.id }}">
-                    Excluir material
-                </h5>
-
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal"
-                        aria-label="Fechar">
-                </button>
-
-            </div>
-
-            <div class="modal-body lem-confirm-body">
-
-                Tem certeza de que deseja excluir
-                <strong>{{ m.nome }}</strong>?
-                Esta ação não pode ser desfeita.
-
-            </div>
-
-            <div class="modal-footer lem-confirm-footer">
-
-                <button type="button"
-                        class="btn btn-secondary"
-                        data-bs-dismiss="modal">
-                    Cancelar
-                </button>
-
-                <form method="POST"
-                      action="{% url 'dashboard:material-remover' m.id %}">
-
-                    {% csrf_token %}
-
-                    <button type="submit" class="btn btn-danger">
-                        Excluir
-                    </button>
-
-                </form>
-
-            </div>
-
+        <div class="vm-card-header">
+            <h3>Informações gerais</h3>
         </div>
+
+        <div class="vm-card-body">
+
+            <div class="vm-grid">
+
+                <div class="vm-item completo">
+                    <span class="vm-label">Imagem</span>
+
+                    {% if material.imagem %}
+                        <img src="{{ material.imagem.url }}"
+                             alt="{{ material.nome }}"
+                             class="vm-imagem">
+                    {% else %}
+                        <div class="vm-valor">Nenhuma imagem cadastrada.</div>
+                    {% endif %}
+                </div>
+
+                <div class="vm-item">
+                    <span class="vm-label">Nome</span>
+                    <div class="vm-valor">
+                        {{ material.nome|default:"Não informado" }}
+                    </div>
+                </div>
+
+                <div class="vm-item">
+                    <span class="vm-label">Código</span>
+                    <div class="vm-valor">
+                        {{ material.codigo|default:"Não informado" }}
+                    </div>
+                </div>
+
+                <div class="vm-item completo">
+                    <span class="vm-label">Descrição</span>
+                    <div class="vm-valor">
+                        {{ material.descricao|default:"Não informado"|linebreaksbr }}
+                    </div>
+                </div>
+
+                <div class="vm-item completo">
+                    <span class="vm-label">Orientação de uso</span>
+                    <div class="vm-valor">
+                        {{ material.orientacao_uso|default:"Não informado"|linebreaksbr }}
+                    </div>
+                </div>
+
+                <div class="vm-item completo">
+                    <span class="vm-label">Conceito matemático</span>
+                    <div class="vm-valor">
+                        {{ material.conceito_matematico|default:"Não informado" }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="vm-card">
+
+        <div class="vm-card-header">
+            <h3>Classificação e disponibilidade</h3>
+        </div>
+
+        <div class="vm-card-body">
+
+            <div class="vm-grid">
+
+                <div class="vm-item">
+                    <span class="vm-label">Nível</span>
+                    <div class="vm-valor">
+                        {{ material.nivel|default:"Não informado" }}
+                    </div>
+                </div>
+
+                <div class="vm-item">
+                    <span class="vm-label">Séries</span>
+                    <div class="vm-valor">
+                        {{ material.series|default:"Não informado" }}
+                    </div>
+                </div>
+
+                <div class="vm-item">
+                    <span class="vm-label">Quantidade total</span>
+                    <div class="vm-valor">
+                        {{ material.quantidade }}
+                    </div>
+                </div>
+
+                <div class="vm-item">
+                    <span class="vm-label">Quantidade disponível</span>
+                    <div class="vm-valor">
+                        {{ material.quantidade_disponivel }}
+                    </div>
+                </div>
+
+                <div class="vm-item">
+                    <span class="vm-label">Localização</span>
+                    <div class="vm-valor">
+                        {% if material.localizacao %}
+                            {{ material.localizacao.nome }}
+                        {% else %}
+                            Não informada
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="vm-item">
+                    <span class="vm-label">Status</span>
+                    <div class="vm-valor">
+                        {% if material.ativo %}
+                            <span class="vm-status vm-ativo">Ativo</span>
+                        {% else %}
+                            <span class="vm-status vm-inativo">Inativo</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="vm-acoes">
+
+        <button type="button"
+                class="vm-editar"
+                data-acao="editar-material"
+                data-id="{{ material.id }}"
+                data-bs-dismiss="modal">
+            Editar material
+        </button>
 
     </div>
 
 </div>
+{% elif parte == 'remover' %}
+<form method="post" class="form-modal" action="{% url 'dashboard:material-remover' material.id %}">
+  {% csrf_token %}
+  <p>Tem certeza de que deseja excluir <strong>{{ material.nome }}</strong>? Esta ação não pode ser desfeita.</p>
 
-{% endfor %}
-
-</div>
-{% endblock %}
+  <div class="d-flex justify-content-end gap-2">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+    <button type="submit" class="btn btn-danger">Excluir</button>
+  </div>
+</form>
+{% endif %}

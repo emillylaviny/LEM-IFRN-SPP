@@ -1,58 +1,82 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
-from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from django.db.models import Q
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, render
 
 from lem.forms import MaterialForm
-from lem.models import Materiais
+from lem.models import LocalizacaoLab, Materiais
+
+from .main import paginar, painel_required, query_sem_pagina
 
 
-def _voltar_para_materiais():
-    return redirect(reverse('dashboard:index') + '?pagina=materiais')
+def _contexto_tabela(request):
+    """Busca (?q=), nível (?nivel=) e localização (?local=) + paginação."""
+    materiais = Materiais.objects.select_related('localizacao').order_by('nome')
+
+    busca = request.GET.get('q', '').strip()
+    if busca:
+        materiais = materiais.filter(
+            Q(nome__icontains=busca)
+            | Q(codigo__icontains=busca)
+            | Q(conceito_matematico__icontains=busca)
+        )
+
+    nivel = request.GET.get('nivel')
+    if nivel:
+        materiais = materiais.filter(nivel=nivel)
+
+    local = request.GET.get('local')
+    if local and local.isdigit():
+        materiais = materiais.filter(localizacao_id=int(local))
+
+    return {'materiais': paginar(request, materiais, 10), 'query': query_sem_pagina(request)}
 
 
-@login_required
-@login_required
+# ---------- Listagem ----------
+
+@painel_required
 def materiais(request):
-    lista_materiais = Materiais.objects.order_by('nome')
-    paginator = Paginator(lista_materiais, 5)
-    lista_materiais = paginator.get_page(request.GET.get('pagina', 1))
-    return render(request, 'dashboard/materiais.html', {'materiais': lista_materiais})
+    contexto = _contexto_tabela(request)
+    contexto['niveis'] = (
+        Materiais.objects.exclude(nivel='')
+        .values_list('nivel', flat=True).distinct().order_by('nivel')
+    )
+    contexto['localizacoes'] = LocalizacaoLab.objects.order_by('nome')
+    return render(request, 'dashboard/materiais.html', contexto)
 
 
-@login_required
-@login_required
+@painel_required
+def ajax_tabela_materiais(request):
+    return render(request, 'dashboard/materiais.html',
+                  {**_contexto_tabela(request), 'parte': 'tabela'})
+
+
+# ---------- Formulário completo (carregado no painel) ----------
+
+def _form_material(request, form, material=None, status=200):
+    return render(request, 'dashboard/form_material.html', {
+        'form': form,
+        'material': material,
+        'titulo': 'Editar material' if material else 'Cadastrar material',
+        'botao': 'Salvar alterações' if material else 'Cadastrar material',
+    }, status=status)
+
+
+@painel_required
 def novo_material(request):
     if request.method == 'POST':
         form = MaterialForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
             messages.success(request, 'Material cadastrado com sucesso!')
-            return _voltar_para_materiais()
+            return JsonResponse({'mensagem': 'Material cadastrado com sucesso!'}, status=201)
         messages.error(request, 'Não foi possível cadastrar. Verifique os campos.')
-    else:
-        form = MaterialForm()
+        return _form_material(request, form, status=400)
 
-    return render(request, 'dashboard/form_material.html', {
-        'form': form,
-        'titulo': 'Cadastrar material',
-        'botao': 'Salvar material',
-        'modo': 'novo',
-    })
+    return _form_material(request, MaterialForm())
 
 
-@login_required
-@login_required
-def visualizar_material(request, material_id):
-    material = get_object_or_404(
-        Materiais.objects.select_related('localizacao'), id=material_id
-    )
-    return render(request, 'dashboard/visualizar_material.html', {'material': material})
-
-
-@login_required
-@login_required
+@painel_required
 def editar_material(request, material_id):
     material = get_object_or_404(Materiais, id=material_id)
 
@@ -61,25 +85,30 @@ def editar_material(request, material_id):
         if form.is_valid():
             form.save()
             messages.success(request, 'Material atualizado com sucesso!')
-            return _voltar_para_materiais()
+            return JsonResponse({'mensagem': 'Material atualizado com sucesso!'})
         messages.error(request, 'Não foi possível atualizar. Verifique os campos.')
-    else:
-        form = MaterialForm(instance=material)
+        return _form_material(request, form, material, status=400)
 
-    return render(request, 'dashboard/form_material.html', {
-        'form': form,
-        'material': material,
-        'titulo': 'Editar material',
-        'botao': 'Salvar alterações',
-        'modo': 'editar',
-    })
+    return _form_material(request, MaterialForm(instance=material), material)
 
 
-@login_required
-@login_required
+# ---------- Detalhes e exclusão (abertos no modal) ----------
+
+@painel_required
+def visualizar_material(request, material_id):
+    material = get_object_or_404(
+        Materiais.objects.select_related('localizacao'), id=material_id
+    )
+    return render(request, 'dashboard/materiais.html', {'material': material, 'parte': 'detalhar'})
+
+
+@painel_required
 def remover_material(request, material_id):
     material = get_object_or_404(Materiais, id=material_id)
+
     if request.method == 'POST':
         material.delete()
         messages.success(request, 'Material excluído com sucesso!')
-    return _voltar_para_materiais()
+        return JsonResponse({'mensagem': 'Material excluído com sucesso!'})
+
+    return render(request, 'dashboard/materiais.html', {'material': material, 'parte': 'remover'})

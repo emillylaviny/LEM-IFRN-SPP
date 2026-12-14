@@ -21,6 +21,8 @@
     <form method="post"
           action="{% url 'dashboard:usuario-criar' %}"
           enctype="multipart/form-data"
+          class="form-pagina"
+          data-voltar="usuarios"
           data-form-usuario>
 
       {% csrf_token %}

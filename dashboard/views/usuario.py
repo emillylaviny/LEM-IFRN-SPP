@@ -1,26 +1,62 @@
+import re
+
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.db.models.deletion import ProtectedError
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
-from django.views.decorators.http import require_POST
+from django.shortcuts import get_object_or_404, render
 
 from usuarios.forms import UsuarioAdminForm
 from usuarios.models import Instituicao, Usuario
 
+from .main import paginar, painel_required, query_sem_pagina
 
-@login_required
-@login_required
+
+def _contexto_tabela(request):
+    """Busca (?q=) por nome, CPF, e-mail ou escola, e situação (?situacao=)."""
+    usuarios = (
+        Usuario.objects.prefetch_related('vinculos_profissionais')
+        .order_by('nome_completo')
+    )
+
+    busca = request.GET.get('q', '').strip()
+    if busca:
+        filtro = (
+            Q(nome_completo__icontains=busca)
+            | Q(email__icontains=busca)
+            | Q(vinculos_profissionais__nome__icontains=busca)
+            | Q(vinculos_profissionais__cidade_escola__icontains=busca)
+        )
+        cpf = re.sub(r'\D', '', busca)   # aceita CPF com ou sem pontuação
+        if cpf:
+            filtro |= Q(cpf__contains=cpf)
+        usuarios = usuarios.filter(filtro).distinct()
+
+    situacao = request.GET.get('situacao')
+    if situacao == 'ativo':
+        usuarios = usuarios.filter(ativo=True)
+    elif situacao == 'inativo':
+        usuarios = usuarios.filter(ativo=False)
+
+    return {'usuarios': paginar(request, usuarios, 10), 'query': query_sem_pagina(request)}
+
+
+# ---------- Listagem ----------
+
+@painel_required
 def usuarios(request):
-    lista_usuarios = Usuario.objects.prefetch_related(
-        'vinculos_profissionais'
-    ).order_by('nome_completo')
-    return render(request, 'dashboard/usuarios.html', {'usuarios': lista_usuarios})
+    return render(request, 'dashboard/usuarios.html', _contexto_tabela(request))
 
 
-@login_required
-@login_required
+@painel_required
+def ajax_tabela_usuarios(request):
+    return render(request, 'dashboard/usuarios.html',
+                  {**_contexto_tabela(request), 'parte': 'tabela'})
+
+
+# ---------- Formulário completo (carregado no painel) ----------
+
+@painel_required
 def usuario_cadastrar(request):
     escolas = Instituicao.objects.order_by('nome')
 
@@ -29,41 +65,46 @@ def usuario_cadastrar(request):
         if form.is_valid():
             form.save()
             messages.success(request, 'Usuário cadastrado com sucesso!')
-            return redirect(reverse('dashboard:index') + '?pagina=usuarios')
+            return JsonResponse({'mensagem': 'Usuário cadastrado com sucesso!'}, status=201)
+        messages.error(request, 'Não foi possível cadastrar. Verifique os campos.')
+        status = 400  # o JS mostra de novo o formulário com os erros
     else:
         form = UsuarioAdminForm()
+        status = 200
 
     return render(request, 'dashboard/form_usuario.html', {
         'form': form,
         'escolas': escolas,
-    })
+    }, status=status)
 
 
-@login_required
-@login_required
+# ---------- Detalhes e exclusão (abertos no modal) ----------
+
+@painel_required
 def usuario_visualizar(request, id):
     usuario = get_object_or_404(Usuario, id=id)
-    return render(request, 'dashboard/visualizar_usuario.html', {'usuario': usuario})
+    return render(request, 'dashboard/usuarios.html', {'usuario': usuario, 'parte': 'detalhar'})
 
 
-@login_required
-@login_required
-@require_POST
+@painel_required
 def usuario_excluir(request, id):
     usuario = get_object_or_404(Usuario, id=id)
 
+    if request.method != 'POST':
+        return render(request, 'dashboard/usuarios.html', {'usuario': usuario, 'parte': 'remover'})
+
     if usuario == request.user:
-        return JsonResponse(
-            {'ok': False, 'mensagem': 'Você não pode excluir o próprio usuário.'},
-            status=403,
-        )
+        mensagem = 'Você não pode excluir o próprio usuário.'
+        messages.error(request, mensagem)
+        return JsonResponse({'mensagem': mensagem}, status=409)
 
     try:
         usuario.delete()
     except ProtectedError:
-        return JsonResponse(
-            {'ok': False, 'mensagem': 'Este usuário possui empréstimos ou visitas e não pode ser excluído. Desative-o em vez de excluir.'},
-            status=409,
-        )
+        mensagem = ('Este usuário possui empréstimos ou visitas e não pode ser excluído. '
+                    'Desative-o em vez de excluir.')
+        messages.error(request, mensagem)
+        return JsonResponse({'mensagem': mensagem}, status=409)
 
-    return JsonResponse({'ok': True, 'mensagem': 'Usuário excluído com sucesso!'})
+    messages.success(request, 'Usuário excluído com sucesso!')
+    return JsonResponse({'mensagem': 'Usuário excluído com sucesso!'})
