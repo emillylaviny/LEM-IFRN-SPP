@@ -9,7 +9,7 @@ from usuarios.models import Instituicao
 
 from .main import paginar, painel_required, query_sem_pagina
 
-
+#Lista as instituições, busca por nome ou cidade, filtra ativas ou inativas e pagina.
 def _contexto_tabela(request):
     escolas = Instituicao.objects.order_by('nome')
 
@@ -25,18 +25,18 @@ def _contexto_tabela(request):
 
     return {'escolas': paginar(request, escolas, 10), 'query': query_sem_pagina(request)}
 
-
+#Mostra a tela completa.
 @painel_required
 def escolas(request):
     return render(request, 'dashboard/escolas.html', _contexto_tabela(request))
 
-
+#Devolve só a tabela.
 @painel_required
 def ajax_tabela_escolas(request):
     return render(request, 'dashboard/escolas.html',
                   {**_contexto_tabela(request), 'parte': 'tabela'})
 
-
+#Mostra o formulário e cria a instituição.
 @painel_required
 def escola_cadastrar(request):
     if request.method == 'POST':
@@ -53,7 +53,7 @@ def escola_cadastrar(request):
     return render(request, 'dashboard/escolas.html',
                   {'form': form, 'parte': 'form'}, status=status)
 
-
+#Mostra os dados e o total de usuários vinculados.
 @painel_required
 def escola_detalhar(request, id):
     escola = get_object_or_404(Instituicao, id=id)
@@ -63,7 +63,7 @@ def escola_detalhar(request, id):
         'total_usuarios': escola.profissionais.count(),
     })
 
-
+#Carrega e atualiza a instituição.
 @painel_required
 def escola_editar(request, id):
     escola = get_object_or_404(Instituicao, id=id)
@@ -81,7 +81,7 @@ def escola_editar(request, id):
     return render(request, 'dashboard/escolas.html',
                   {'form': form, 'escola': escola, 'parte': 'form'}, status=status)
 
-
+#Pede confirmação e exclui, recusando (409) se houver vínculos.
 @painel_required
 def escola_excluir(request, id):
     escola = get_object_or_404(Instituicao, id=id)

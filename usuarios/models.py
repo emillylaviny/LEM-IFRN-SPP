@@ -1,7 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
-
+#representa uma escola: nome (único), cidade_escola e ativa, ordenada por nome.
 class Instituicao(models.Model):
     nome = models.CharField(max_length=150, unique=True)
     ativa = models.BooleanField(default=True)
@@ -15,7 +15,7 @@ class Instituicao(models.Model):
     def __str__(self):
         return self.nome
 
-
+#estende AbstractUser, então herda senha, username, is_staff, is_active etc. Acrescenta CPF e e-mail únicos, dados pessoais, foto, documentos e a relação muitos-para-muitos vinculos_profissionais com Instituicao.
 class Usuario(AbstractUser):
     vinculo_profissional = models.CharField(max_length=300, blank=True)
     vinculos_profissionais = models.ManyToManyField(
@@ -43,11 +43,13 @@ class Usuario(AbstractUser):
     def __str__(self):
         return self.nome_completo
 
+#devolve as iniciais dos dois primeiros nomes, usadas na tabela do painel.
     @property
     def iniciais(self):
         nomes = self.nome_completo.split()
         return ''.join(nome[0] for nome in nomes[:2]).upper()
 
+#devolve o apelido ou, se não houver, o primeiro nome. É usado na saudação do login.
     @property
     def nome_exibicao(self):
         apelido = (self.apelido or '').strip()

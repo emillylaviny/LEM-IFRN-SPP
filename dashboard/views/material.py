@@ -8,9 +8,8 @@ from lem.models import LocalizacaoLab, Materiais
 
 from .main import paginar, painel_required, query_sem_pagina
 
-
+#Lista os materiais, busca por nome, código ou conceito, filtra por nível e localização e pagina.
 def _contexto_tabela(request):
-    """Busca (?q=), nível (?nivel=) e localização (?local=) + paginação."""
     materiais = Materiais.objects.select_related('localizacao').order_by('nome')
 
     busca = request.GET.get('q', '').strip()
@@ -31,9 +30,7 @@ def _contexto_tabela(request):
 
     return {'materiais': paginar(request, materiais, 10), 'query': query_sem_pagina(request)}
 
-
-# ---------- Listagem ----------
-
+#Mostra a tela completa, incluindo as opções dos filtros.
 @painel_required
 def materiais(request):
     contexto = _contexto_tabela(request)
@@ -44,15 +41,13 @@ def materiais(request):
     contexto['localizacoes'] = LocalizacaoLab.objects.order_by('nome')
     return render(request, 'dashboard/materiais.html', contexto)
 
-
+#Devolve só a tabela.
 @painel_required
 def ajax_tabela_materiais(request):
     return render(request, 'dashboard/materiais.html',
                   {**_contexto_tabela(request), 'parte': 'tabela'})
 
-
-# ---------- Formulário completo (carregado no painel) ----------
-
+#Monta o formulário, ajustando título e botão para cadastro ou edição.
 def _form_material(request, form, material=None, status=200):
     return render(request, 'dashboard/form_material.html', {
         'form': form,
@@ -61,7 +56,7 @@ def _form_material(request, form, material=None, status=200):
         'botao': 'Salvar alterações' if material else 'Cadastrar material',
     }, status=status)
 
-
+#Mostra o formulário e cadastra o material, inclusive a imagem.
 @painel_required
 def novo_material(request):
     if request.method == 'POST':
@@ -75,7 +70,7 @@ def novo_material(request):
 
     return _form_material(request, MaterialForm())
 
-
+#Carrega um material e salva as alterações.
 @painel_required
 def editar_material(request, material_id):
     material = get_object_or_404(Materiais, id=material_id)
@@ -91,9 +86,7 @@ def editar_material(request, material_id):
 
     return _form_material(request, MaterialForm(instance=material), material)
 
-
-# ---------- Detalhes e exclusão (abertos no modal) ----------
-
+#Mostra os detalhes no modal.
 @painel_required
 def visualizar_material(request, material_id):
     material = get_object_or_404(
@@ -101,7 +94,7 @@ def visualizar_material(request, material_id):
     )
     return render(request, 'dashboard/materiais.html', {'material': material, 'parte': 'detalhar'})
 
-
+#Pede confirmação e, no POST, exclui.
 @painel_required
 def remover_material(request, material_id):
     material = get_object_or_404(Materiais, id=material_id)

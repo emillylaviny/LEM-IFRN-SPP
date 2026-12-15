@@ -10,9 +10,8 @@ from lem.models import Duvida, FAQ
 
 from .main import paginar, painel_required, query_sem_pagina
 
-
+#Aplica busca, situação (publicada ou rascunho) e ordenação.
 def _faqs_filtradas(request):
-    """Aplica busca, situação e ordenação vindas da URL (?q=&situacao=&ordem=)."""
     faqs = FAQ.objects.all()
 
     busca = request.GET.get('q', '').strip()
@@ -32,31 +31,25 @@ def _faqs_filtradas(request):
         return faqs.order_by('atualizada_em', 'id')
     return faqs.order_by('ordem', 'id')
 
-
+#Pagina o resultado de 5 em 5.
 def _contexto_tabela(request):
     return {
         'faqs': paginar(request, _faqs_filtradas(request), 5),
         'query': query_sem_pagina(request),
     }
 
-
-# ---------- Listagem ----------
-
+#Mostra a tela completa de perguntas frequentes.
 @painel_required
 def perguntasfaq(request):
-    """Página completa (fragmento do dashboard) com filtros + tabela."""
     return render(request, 'dashboard/perguntasfaq.html', _contexto_tabela(request))
 
-
+#Devolve só a tabela.
 @painel_required
 def ajax_tabela_faqs(request):
-    """Só a tabela, para busca, filtros, paginação e atualização."""
     return render(request, 'dashboard/perguntasfaq.html',
                   {**_contexto_tabela(request), 'parte': 'tabela'})
 
-
-# ---------- CRUD (formulários e detalhes abertos no modal) ----------
-
+#Mostra o formulário e cria a pergunta.
 @painel_required
 def faq_cadastrar(request):
     if request.method == 'POST':
@@ -73,13 +66,13 @@ def faq_cadastrar(request):
     return render(request, 'dashboard/perguntasfaq.html',
                   {'form': form, 'parte': 'form'}, status=status)
 
-
+#Mostra uma pergunta no modal.
 @painel_required
 def faq_detalhar(request, id):
     faq = get_object_or_404(FAQ, id=id)
     return render(request, 'dashboard/perguntasfaq.html', {'faq': faq, 'parte': 'detalhar'})
 
-
+#Carrega e atualiza uma pergunta.
 @painel_required
 def faq_editar(request, id):
     faq = get_object_or_404(FAQ, id=id)
@@ -97,7 +90,7 @@ def faq_editar(request, id):
     return render(request, 'dashboard/perguntasfaq.html',
                   {'form': form, 'faq': faq, 'parte': 'form'}, status=status)
 
-
+#Pede confirmação e exclui.
 @painel_required
 def faq_excluir(request, id):
     faq = get_object_or_404(FAQ, id=id)
@@ -107,7 +100,7 @@ def faq_excluir(request, id):
         return JsonResponse({'mensagem': 'Pergunta excluída com sucesso!'})
     return render(request, 'dashboard/perguntasfaq.html', {'faq': faq, 'parte': 'remover'})
 
-
+#Só aceita POST. Publica como FAQ uma dúvida já respondida e marca a dúvida com o status FAQ.
 @painel_required
 @require_POST
 def transformar_em_faq(request, duvida_id):

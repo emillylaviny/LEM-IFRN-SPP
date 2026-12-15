@@ -6,24 +6,14 @@ from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.shortcuts import render
 
-
-# ---------- Controle de acesso ----------
-
+#Diz se a requisição veio do JavaScript(AJAX), olhando o cabeçalho X-Requested-With.
 def eh_ajax(request):
     return request.headers.get('X-Requested-With') == 'XMLHttpRequest'
 
-
+#Decorator que protege as views. Sem login, responde 401 em JSON (AJAX) ou redireciona para o login (acesso normal).
 def painel_required(view):
-    """Protege as views do dashboard (exige apenas login).
-
-    As views são chamadas pelo JavaScript (AJAX), então o decorator
-    `login_required` não serve: ele responderia com um redirecionamento
-    para a página de login, que o fetch seguiria em silêncio.
-
-    - AJAX sem login   -> 401 com JSON (o JS avisa e manda para o login);
-    - acesso normal (digitando a URL) -> comportamento padrão do Django.
-    """
     @wraps(view)
+    #Função interna do decorator, que faz a checagem e depois chama a view original.
     def _view(request, *args, **kwargs):
         if not request.user.is_authenticated:
             if eh_ajax(request):
@@ -37,43 +27,31 @@ def painel_required(view):
 
     return _view
 
-
 # ---------- Paginação ----------
-
+#Divide os resultados em páginas e devolve a indicada em ?pagina=.
 def paginar(request, queryset, por_pagina=10):
-    """Pagina o queryset pelo parâmetro `pagina` da URL."""
     paginator = Paginator(queryset, por_pagina)
     return paginator.get_page(request.GET.get('pagina', 1))
 
-
+#Devolve os filtros da URL sem pagina, para os botões de paginação não perderem a busca.
 def query_sem_pagina(request):
-    """Filtros atuais da URL (sem `pagina`), prontos para montar os links de paginação.
-
-    Ex.: 'q=abc&situacao=ativo&' (já termina com '&' quando não está vazio).
-    """
     params = request.GET.copy()
     params.pop('pagina', None)
     texto = params.urlencode()
     return f'{texto}&' if texto else ''
 
-
 # ---------- Páginas e mensagens ----------
-
+#Abre a página principal do dashboard adm.
 @painel_required
 def index(request):
     return render(request, 'dashboard/index.html')
 
-
+#Abre a tela de etiquetas.
 @painel_required
 def etiquetas(request):
     return render(request, 'dashboard/etiquetas.html')
 
-
+#Devolve o HTML das mensagens de sucesso ou erro do Django.
 @painel_required
 def ajax_mensagens(request):
-    """Devolve só o HTML das mensagens do Django (framework de messages).
-
-    O JS chama esta view depois de cada requisição AJAX para mostrar
-    as mensagens que a view criou com `messages.success(...)` etc.
-    """
     return render(request, 'partials/_messages.html', {'messages': get_messages(request)})

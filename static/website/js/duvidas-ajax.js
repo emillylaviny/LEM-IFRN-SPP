@@ -1,7 +1,5 @@
-// Envio da nova dúvida por AJAX (aula 16).
-// Usa delegação de eventos: o formulário é substituído quando o servidor
-// devolve os erros, e o listener continua funcionando.
-//
+// Envio da nova dúvida por AJAX
+// Usa delegação de eventos: o formulário é substituído quando o servidor devolve os erros, e o listener continua funcionando
 // `mensagensUrl` é definida no template (index.html do site).
 
 const cabecalhoAjax = { "X-Requested-With": "XMLHttpRequest" };

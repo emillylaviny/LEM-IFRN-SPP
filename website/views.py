@@ -7,8 +7,8 @@ from django.utils import timezone
 from lem.forms import DuvidaForm
 from lem.models import Card, Duvida, FAQ, HorarioFuncionamento
 
-
 def index(request):
+#timezone.localtime() e identifica o dia da semana (0 é segunda-feira).
     agora = timezone.localtime()
     hoje = agora.weekday()
 

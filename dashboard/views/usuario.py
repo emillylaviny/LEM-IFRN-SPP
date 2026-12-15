@@ -11,9 +11,8 @@ from usuarios.models import Instituicao, Usuario
 
 from .main import paginar, painel_required, query_sem_pagina
 
-
+#Lista os usuários por nome, busca por nome, e-mail, CPF, escola ou cidade, filtra por situação e pagina de 10 em 10.
 def _contexto_tabela(request):
-    """Busca (?q=) por nome, CPF, e-mail ou escola, e situação (?situacao=)."""
     usuarios = (
         Usuario.objects.prefetch_related('vinculos_profissionais')
         .order_by('nome_completo')
@@ -40,22 +39,18 @@ def _contexto_tabela(request):
 
     return {'usuarios': paginar(request, usuarios, 10), 'query': query_sem_pagina(request)}
 
-
-# ---------- Listagem ----------
-
+#Mostra a tela completa de usuários.
 @painel_required
 def usuarios(request):
     return render(request, 'dashboard/usuarios.html', _contexto_tabela(request))
 
-
+#Devolve só a tabela, para busca, filtro e paginação.
 @painel_required
 def ajax_tabela_usuarios(request):
     return render(request, 'dashboard/usuarios.html',
                   {**_contexto_tabela(request), 'parte': 'tabela'})
 
-
-# ---------- Formulário completo (carregado no painel) ----------
-
+#No GET mostra o formulário; no POST valida e cria o usuário (201) ou devolve os erros (400).
 @painel_required
 def usuario_cadastrar(request):
     escolas = Instituicao.objects.order_by('nome')
@@ -77,15 +72,14 @@ def usuario_cadastrar(request):
         'escolas': escolas,
     }, status=status)
 
-
 # ---------- Detalhes e exclusão (abertos no modal) ----------
-
+#Mostra os dados de um usuário no modal.
 @painel_required
 def usuario_visualizar(request, id):
     usuario = get_object_or_404(Usuario, id=id)
     return render(request, 'dashboard/usuarios.html', {'usuario': usuario, 'parte': 'detalhar'})
 
-
+#No GET pede confirmação; no POST exclui. Recusa (409) excluir a si mesmo ou quem tem empréstimos ou visitas.
 @painel_required
 def usuario_excluir(request, id):
     usuario = get_object_or_404(Usuario, id=id)

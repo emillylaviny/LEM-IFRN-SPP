@@ -1,6 +1,7 @@
 import re 
 from django import forms
 
+#xige 6 caracteres, maiúscula, número e caractere especial.
 def validar_regras_senha(senha):
     erros = []
 
@@ -19,9 +20,8 @@ def validar_regras_senha(senha):
     if erros:
         raise forms.ValidationError(erros)
 
-
+#confere os dois dígitos verificadores e rejeita sequências repetidas. Espera o CPF só com números.
 def cpf_valido(cpf):
-    # Rejeita sequências como 111.111.111-11
     if len(cpf) != 11 or cpf == cpf[0] * 11:
         return False
     for i in (9, 10):

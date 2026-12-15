@@ -10,6 +10,7 @@ from django.db.models import Q
 from .models import Instituicao, Usuario
 from .validators import cpf_valido
 
+#é o cadastro público. Valida CPF, e-mail e o histórico (extensão e até 5 MB). O clean() separa as instituições por vírgula, remove repetidas e exige a cidade das novas. O save() gera um username aleatório, monta o nome_completo, cria as escolas que faltam e faz os vínculos.
 class CadastroForm(UserCreationForm):
     username = forms.CharField(
         required=False,
@@ -251,8 +252,7 @@ class CadastroForm(UserCreationForm):
 
         return user
 
-
-
+#cadastro feito pelo painel. Trata senha e confirmação e repete boa parte da lógica acima, com pequenas diferenças que causam bugs. 
 class UsuarioAdminForm(forms.ModelForm):
 
     senha = forms.CharField(
@@ -507,10 +507,8 @@ class UsuarioAdminForm(forms.ModelForm):
 
         return usuario
 
-
+#permite entrar com CPF ou e-mail
 class LoginForm(AuthenticationForm):
-    """Login por CPF ou e-mail"""
-
     def clean(self):
         identificador = (self.cleaned_data.get('username') or '').strip()
 
@@ -531,6 +529,7 @@ class LoginForm(AuthenticationForm):
 
         return super().clean()
 
+#é o formulário de criação e edição de escolas no painel.
 class InstituicaoForm(forms.ModelForm):
     class Meta:
         model = Instituicao
@@ -558,6 +557,7 @@ class InstituicaoForm(forms.ModelForm):
             "ativa": "Instituição ativa",
         }
 
+#editar o próprio perfil, (ainda não é utilizado)
 class UsuarioChangeForm(forms.ModelForm):
     class Meta:
         model = Usuario

@@ -2,6 +2,7 @@ from django import forms
 
 from .models import Duvida, FAQ, Materiais
 
+#Cadastro e edição de materiais.
 class MaterialForm(forms.ModelForm):
     class Meta:
         model = Materiais
@@ -47,7 +48,8 @@ class MaterialForm(forms.ModelForm):
                 'class': 'form-control',
             }),
         }
-        
+
+#Cadastro e edição de perguntas frequentes.
 class FAQForm(forms.ModelForm):
     class Meta:
         model = FAQ
@@ -58,6 +60,7 @@ class FAQForm(forms.ModelForm):
             "ordem"
         ]
 
+#Envio de dúvidas.
 class DuvidaForm(forms.ModelForm):
     class Meta:
         model = Duvida
@@ -71,6 +74,7 @@ class DuvidaForm(forms.ModelForm):
             }),
         }
 
+#Exige que a dúvida tenha de 10 a 1000 caracteres.
     def clean_pergunta(self):
         pergunta = self.cleaned_data["pergunta"].strip()
         if len(pergunta) < 10:

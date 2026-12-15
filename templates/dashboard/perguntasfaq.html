@@ -1,8 +1,4 @@
 {% load static %}
-{% comment %}
-  A view escolhe o trecho pela variável `parte`: tabela, form, detalhar, remover.
-  Sem `parte`, a tela completa é montada.
-{% endcomment %}
 {% if not parte %}
 <div class="app-content lem-faq" data-lem-faq>
   <div class="container-fluid">

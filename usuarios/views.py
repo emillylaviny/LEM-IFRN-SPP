@@ -6,7 +6,7 @@ from django.shortcuts import redirect, render
 from .forms import CadastroForm, LoginForm
 from .models import Instituicao
 
-
+#mostra o formulário e, no envio, salva e redireciona para o login, exibindo mensagens de erro ou sucesso.
 def cadastro(request):
     escolas = Instituicao.objects.filter(ativa=True).order_by("nome")
 
@@ -51,7 +51,7 @@ def cadastro(request):
         'escolas': escolas,
     })
 
-
+#usa o LoginForm, avisa quem tentou abrir uma página protegida e saúda o usuário.
 class UsuarioLoginView(LoginView):
     template_name = 'registration/login.html'
     authentication_form = LoginForm
@@ -81,7 +81,7 @@ class UsuarioLoginView(LoginView):
         )
         return super().form_invalid(form)
 
-
+#faz o logout e mostra uma despedida.
 class UsuarioLogoutView(LogoutView):
     def post(self, request, *args, **kwargs):
         response = super().post(request, *args, **kwargs)

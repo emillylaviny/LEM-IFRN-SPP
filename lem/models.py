@@ -2,7 +2,7 @@ from django.db import models
 from django.conf import settings
 from django.core.exceptions import ValidationError
 
-# Template - área materiais do home
+#Cartões de materiais para a página inicial (o site ainda usa cartões fixos).
 class Card(models.Model):
     imagem = models.ImageField()
     titulo = models.CharField(max_length=50)
@@ -11,8 +11,7 @@ class Card(models.Model):
     def __str__(self):
         return self.titulo
 
-#Cadastros  
-
+#Locais onde os materiais ficam.
 class LocalizacaoLab(models.Model):
     nome = models.CharField(max_length=120, unique=True)
     descricao = models.CharField(max_length=255, blank=True)
@@ -25,7 +24,7 @@ class LocalizacaoLab(models.Model):
     def __str__(self):
         return self.nome
 
-
+#Acervo, com código, quantidades e imagem.
 class Materiais(models.Model):
     nome = models.CharField(max_length=150)
     codigo = models.CharField(max_length=50, unique=True)
@@ -50,7 +49,7 @@ class Materiais(models.Model):
     def __str__(self):
         return f"{self.codigo} - {self.nome}"
 
-
+#Pedidos de empréstimo e sua situação.
 class Emprestimo(models.Model):
     STATUS = [
         ("PENDENTE", "Pendente"),
@@ -78,7 +77,7 @@ class Emprestimo(models.Model):
     def __str__(self):
         return f"{self.professor} - {self.material}"
 
-
+#Agendamentos de visita.
 class Visita(models.Model):
     STATUS = [
         ("PENDENTE", "Pendente"),
@@ -104,7 +103,7 @@ class Visita(models.Model):
     def __str__(self):
         return f"{self.professor} - {self.data} {self.horario}"
 
-
+#Horários de segunda a sexta.
 class HorarioFuncionamento(models.Model):
     DIAS = [
         (0, "Segunda-feira"),
@@ -127,9 +126,9 @@ class HorarioFuncionamento(models.Model):
 
     def __str__(self):
         return f"{self.get_dia_semana_display()} - {self.texto_horario()}"
-
+    
+#Devolve os períodos de funcionamento preenchidos no dia.
     def periodos(self):
-        """Lista de (abre, fecha) em que o laboratório funciona neste dia."""
         if self.fechado:
             return []
         pares = [
@@ -138,16 +137,18 @@ class HorarioFuncionamento(models.Model):
         ]
         return [(abre, fecha) for abre, fecha in pares if abre and fecha]
 
+#Monta o texto do horário, ou "Fechado".
     def texto_horario(self):
         periodos = self.periodos()
         if not periodos:
             return "Fechado"
         return " · ".join(f"{abre:%H:%M} – {fecha:%H:%M}" for abre, fecha in periodos)
 
+#Diz se o laboratório está aberto naquela hora.
     def esta_aberto(self, hora):
-        """True se `hora` (datetime.time) está dentro de algum período."""
         return any(abre <= hora < fecha for abre, fecha in self.periodos())
 
+#Valida os horários, como fechamento depois da abertura.
     def clean(self):
         if self.fechado:
             return
@@ -163,9 +164,7 @@ class HorarioFuncionamento(models.Model):
             if self.abertura_2 < self.fechamento_1:
                 raise ValidationError("O 2º período deve começar depois do fim do 1º.")
 
-# Iniciando CRUD de perguntas fequentes
-
-
+#Perguntas enviadas pelos usuários.
 class Duvida(models.Model):
     STATUS = [
         ("PENDENTE", "Pendente"),
@@ -200,9 +199,8 @@ class Duvida(models.Model):
     def __str__(self):
         return f"Dúvida de {self.usuario.get_full_name() or self.usuario.email}"
 
-
+#Perguntas frequentes.
 class FAQ(models.Model):
-    # Relacionamento com a dúvida que originou a FAQ
     duvida_origem = models.OneToOneField(
         Duvida,
         on_delete=models.SET_NULL,
@@ -227,7 +225,7 @@ class FAQ(models.Model):
     def __str__(self):
         return self.pergunta
 
-
+#Registro de ações dos administradores (ainda não é preenchido).
 class HistoricoAlteracao(models.Model):
     administrador = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="alteracoes")
     acao = models.CharField(max_length=20)

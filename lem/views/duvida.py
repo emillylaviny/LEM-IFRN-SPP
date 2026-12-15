@@ -7,19 +7,13 @@ from django.views.decorators.http import require_POST
 
 from lem.forms import DuvidaForm
 
-
+#Diz se a requisição veio do JavaScript.
 def _eh_ajax(request):
     return request.headers.get("X-Requested-With") == "XMLHttpRequest"
 
-
+#Só aceita POST. Valida e salva a dúvida do usuário logado. Responde 201 se der certo, 400 se o texto for inválido e 401 sem login (no AJAX). Sem JavaScript, redireciona.
 @require_POST
 def duvida_enviar(request):
-    """Recebe a nova dúvida do modal do site.
-
-    - via AJAX: 201 + JSON se deu certo; 400 + JSON com os erros
-      se for inválido; 401 + JSON se o usuário não estiver logado;
-    - sem AJAX (JavaScript desligado): volta para a seção de dúvidas, como antes.
-    """
     if not request.user.is_authenticated:
         if _eh_ajax(request):
             return JsonResponse(
@@ -48,7 +42,6 @@ def duvida_enviar(request):
     messages.error(request, "Não foi possível enviar a pergunta. Confira o texto.")
     return redirect(reverse("website:index") + "#duvidas")
 
-
+#Devolve o HTML das mensagens do Django.
 def ajax_mensagens(request):
-    """Só o HTML das mensagens do Django, para o JS exibir depois de uma ação AJAX."""
     return render(request, "partials/_messages.html", {"messages": get_messages(request)})
