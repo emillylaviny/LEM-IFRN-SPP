@@ -67,6 +67,21 @@ Esta plataforma é resultado de um projeto acadêmico desenvolvido no âmbito do
     src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/django/django-plain.svg"
 /> <br/>
 
+## Documentação técnica
+
+As instruções detalhadas estão disponíveis na pasta docs:
+
+- [Instalação](docs/instalacao.md)
+- [Configuração](docs/configuracao.md)
+- [Arquitetura](docs/arquitetura.md)
+- [Modelo de dados](docs/modelo-de-dados.md)
+- [Perfis e permissões](docs/perfis-e-permissoes.md)
+- [Problemas comuns](docs/problemas-comuns.md)
+
+## Execução do projeto
+
+Consulte o arquivo de instalação para configurar
+o ambiente e executar o sistema.
 
 ## Integrantes
 - [Ana Jéssica](https://github.com/jessicamoura0355-code)
