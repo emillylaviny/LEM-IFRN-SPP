@@ -1,0 +1,109 @@
+
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="utf-8">
+    <title>
+        {% if escola %}Editar Escola{% else %}Cadastro de Escola{% endif %} | LEM/SPP
+    </title>
+
+    {% include "partials/_favicon.html" %}
+
+</head>
+
+<body>
+
+<div class="lem-frm">
+
+    <div class="lem-frm-header">
+        <div>
+            <h2>
+                {% if escola %}Editar Escola{% else %}Cadastro de Escola{% endif %}
+            </h2>
+
+            <p>
+                {% if escola %}
+                    Atualize as informações da instituição.
+                {% else %}
+                    Preencha os dados para cadastrar uma nova escola.
+                {% endif %}
+            </p>
+        </div>
+
+        <a href="{% url 'dashboard:escolas' %}" class="lem-frm-btn lem-frm-btn-secondary">
+            Voltar
+        </a>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="lem-frm-card">
+            <div class="lem-frm-card-head">
+                <h3>Informações da escola</h3>
+            </div>
+
+            <div class="lem-frm-card-body">
+
+                <div class="lem-frm-grid">
+
+                    <div class="lem-frm-field">
+                        <label for="{{ form.nome.id_for_label }}">
+                            Nome da escola
+                        </label>
+
+                        {{ form.nome }}
+
+                        {% for erro in form.nome.errors %}
+                            <span class="lem-frm-error">{{ erro }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="lem-frm-field">
+                        <label for="{{ form.cidade_escola.id_for_label }}">
+                            Cidade
+                        </label>
+
+                        {{ form.cidade_escola }}
+
+                        {% for erro in form.cidade_escola.errors %}
+                            <span class="lem-frm-error">{{ erro }}</span>
+                        {% endfor %}
+                    </div>
+
+                </div>
+
+                <div class="lem-frm-check">
+                    {{ form.ativa }}
+                    <label for="{{ form.ativa.id_for_label }}">
+                        Escola ativa
+                    </label>
+                </div>
+
+                {% for erro in form.ativa.errors %}
+                    <span class="lem-frm-error">{{ erro }}</span>
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <div class="lem-frm-actions">
+            <a href="{% url 'dashboard:escolas' %}"
+               class="lem-frm-btn lem-frm-btn-secondary">
+                Cancelar
+            </a>
+
+            <button type="submit"
+                    class="lem-frm-btn lem-frm-btn-primary">
+                {% if escola %}Salvar alterações{% else %}Cadastrar escola{% endif %}
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>

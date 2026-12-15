@@ -1,0 +1,218 @@
+{% load static %}
+{% if not parte %}
+<div class="app-content lem-faq" data-lem-faq>
+  <div class="container-fluid">
+
+    <!-- Cabeçalho -->
+    <header class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+      <div>
+        <h1 class="page-title">Perguntas Frequentes</h1>
+        <p class="page-subtitle">
+          Gerencie as perguntas e respostas exibidas aos usuários.
+        </p>
+      </div>
+
+      <button type="button" data-url="{% url 'dashboard:faq-criar' %}" class="btn btn-lem btn-modal"
+         data-titulo="Nova pergunta frequente">
+        <i class="bi bi-plus-lg"></i>
+        Nova pergunta
+      </button>
+    </header>
+
+    <!-- Painel -->
+    <section class="panel">
+
+      <!-- Filtros: o JS envia estes campos para a tabela (AJAX) -->
+      <div class="row g-3 filtros-tabela" data-alvo="#tabela-faqs">
+        <div class="col">
+          <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="search" name="q" class="form-control filter-control"
+                   placeholder="Pesquisar por pergunta ou resposta"
+                   aria-label="Pesquisar" data-faq-busca>
+          </div>
+        </div>
+        <div class="col-auto">
+          <select name="situacao" class="form-select filter-control filter-select"
+                  aria-label="Filtrar por situação" data-faq-situacao>
+            <option value="">Todas</option>
+            <option value="publicada">Publicadas</option>
+            <option value="rascunho">Rascunhos</option>
+          </select>
+        </div>
+        <div class="col-auto">
+          <select name="ordem" class="form-select filter-control filter-select"
+                  aria-label="Ordenar" data-faq-ordem>
+            <option value="">Ordem de exibição</option>
+            <option value="recentes">Mais recentes</option>
+            <option value="antigas">Mais antigas</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tabela: recarregada por AJAX a partir de data-url -->
+      <div id="tabela-faqs" data-tabela data-url="{% url 'dashboard:ajax-tabela-faqs' %}">
+{% endif %}
+
+{# ---------- Tabela + paginação ---------- #}
+{% if not parte or parte == 'tabela' %}
+<div class="table-wrap">
+  <table class="table faq-table align-middle">
+    <thead>
+      <tr>
+        <th scope="col">Pergunta</th>
+        <th scope="col">Situação</th>
+        <th scope="col" class="col-date">Atualizada em</th>
+        <th scope="col" class="col-actions">Ações</th>
+      </tr>
+    </thead>
+
+    <tbody id="faqTableBody">
+      {% for faq in faqs %}
+      <tr>
+        <td><span class="fw-medium">{{ faq.pergunta }}</span></td>
+
+        <td>
+          {% if faq.ativa %}
+            <span class="status-badge status-published">Publicada</span>
+          {% else %}
+            <span class="status-badge status-draft">Rascunho</span>
+          {% endif %}
+        </td>
+
+        <td class="col-date">{{ faq.atualizada_em|date:"d/m/Y H:i" }}</td>
+
+        <td class="col-actions text-nowrap">
+          <button type="button" data-url="{% url 'dashboard:faq-detalhar' faq.id %}" class="action-btn btn-modal"
+             data-titulo="Detalhes da pergunta" title="Visualizar" aria-label="Visualizar pergunta">
+            <i class="bi bi-eye"></i>
+          </button>
+          <button type="button" data-url="{% url 'dashboard:faq-editar' faq.id %}" class="action-btn btn-modal"
+             data-titulo="Editar pergunta" title="Editar" aria-label="Editar pergunta">
+            <i class="bi bi-pencil"></i>
+          </button>
+          <button type="button" data-url="{% url 'dashboard:faq-remover' faq.id %}" class="action-btn danger btn-modal"
+             data-titulo="Excluir pergunta" title="Excluir" aria-label="Excluir pergunta">
+            <i class="bi bi-trash3"></i>
+          </button>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4" class="text-center py-4 text-secondary">Nenhuma pergunta encontrada.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel-footer">
+  <span>
+    {{ faqs.paginator.count }} registro{{ faqs.paginator.count|pluralize }} — página {{ faqs.number }} de {{ faqs.paginator.num_pages }}
+  </span>
+
+  <div class="pager">
+    {% if faqs.has_previous %}
+      <button type="button" class="btn btn-page pagina-ajax"
+              data-url="{% url 'dashboard:ajax-tabela-faqs' %}?{{ query }}pagina={{ faqs.previous_page_number }}">Anterior</button>
+    {% else %}
+      <button type="button" class="btn btn-page" disabled>Anterior</button>
+    {% endif %}
+
+    {% if faqs.has_next %}
+      <button type="button" class="btn btn-page pagina-ajax"
+              data-url="{% url 'dashboard:ajax-tabela-faqs' %}?{{ query }}pagina={{ faqs.next_page_number }}">Próxima</button>
+    {% else %}
+      <button type="button" class="btn btn-page" disabled>Próxima</button>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if not parte %}
+      </div>
+
+    </section>
+  </div>
+</div>
+{% endif %}
+
+{# ---------- Conteúdo do modal ---------- #}
+{% if parte == 'form' %}
+<form method="post"
+      class="form-modal"
+      action="{% if faq %}{% url 'dashboard:faq-editar' faq.id %}{% else %}{% url 'dashboard:faq-criar' %}{% endif %}"
+      novalidate>
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <div class="mb-3">
+    <label for="{{ form.pergunta.id_for_label }}" class="form-label">Pergunta</label>
+    {{ form.pergunta }}
+    {% for erro in form.pergunta.errors %}<div class="text-danger small mt-1">{{ erro }}</div>{% endfor %}
+  </div>
+
+  <div class="mb-3">
+    <label for="{{ form.resposta.id_for_label }}" class="form-label">Resposta</label>
+    {{ form.resposta }}
+    {% for erro in form.resposta.errors %}<div class="text-danger small mt-1">{{ erro }}</div>{% endfor %}
+  </div>
+
+  <div class="mb-3">
+    <label for="{{ form.ordem.id_for_label }}" class="form-label">{{ form.ordem.label }}</label>
+    {{ form.ordem }}
+    {% for erro in form.ordem.errors %}<div class="text-danger small mt-1">{{ erro }}</div>{% endfor %}
+  </div>
+
+  <div class="form-check mb-4">
+    {{ form.ativa }}
+    <label class="form-check-label" for="{{ form.ativa.id_for_label }}">{{ form.ativa.label }}</label>
+    <div class="form-text">{{ form.ativa.help_text }}</div>
+  </div>
+
+  <div class="d-flex justify-content-end gap-2">
+    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+    <button type="submit" class="btn btn-lem">{% if faq %}Salvar alterações{% else %}Salvar pergunta{% endif %}</button>
+  </div>
+</form>
+{% elif parte == 'detalhar' %}
+<p class="text-secondary small mb-1">PERGUNTA</p>
+<p class="fw-semibold">{{ faq.pergunta }}</p>
+
+<hr>
+
+<p class="text-secondary small mb-1">RESPOSTA</p>
+<p class="text-break">{{ faq.resposta|linebreaksbr }}</p>
+
+<hr>
+
+<p class="mb-2">
+  <strong>Status:</strong>
+  {% if faq.ativa %}
+    <span class="status-badge status-published">Publicada</span>
+  {% else %}
+    <span class="status-badge status-draft">Rascunho</span>
+  {% endif %}
+</p>
+
+<p class="mb-3"><strong>Ordem de exibição:</strong> {{ faq.ordem }}</p>
+
+<div class="d-flex justify-content-end">
+  <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Fechar</button>
+</div>
+{% elif parte == 'remover' %}
+<form method="post" class="form-modal" action="{% url 'dashboard:faq-remover' faq.id %}">
+  {% csrf_token %}
+  <p>Tem certeza de que deseja excluir esta pergunta?</p>
+  <p class="fw-semibold mb-1">{{ faq.pergunta }}</p>
+  <p class="text-danger small">Essa ação não pode ser desfeita.</p>
+
+  <div class="d-flex justify-content-end gap-2">
+    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+    <button type="submit" class="btn btn-danger">Confirmar exclusão</button>
+  </div>
+</form>
+{% endif %}
