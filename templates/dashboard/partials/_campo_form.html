@@ -1,7 +1,8 @@
-{#Campo de formulário no padrão lem-frm. Uso: adicione full=True para ocupar a linha toda}
-{#parcial incluída no templates/dashboard/form_material.html}
-
-{% include "dashboard/partials/_campo_form.html" with campo=form.nome %}
+{% comment %}
+  Campo de formulário no padrão lem-frm.
+  Uso: incluir este arquivo com campo=form.nome (adicione full=True para ocupar a linha toda).
+  parcial incluída no templates/dashboard/form_material.html
+{% endcomment %}
 <div class="lem-frm-field{% if full %} lem-frm-field--full{% endif %}">
   <label class="lem-frm-label" for="{{ campo.id_for_label }}">
     {{ campo.label }}
