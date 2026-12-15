@@ -217,6 +217,9 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Arquivos estáticos e de media
-staticfiles/
+# Backups da refatoração da estrutura do projeto
+backup_*
+
+# Pastas geradas/enviadas 
 media/
+staticfiles/

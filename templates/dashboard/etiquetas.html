@@ -1,0 +1,119 @@
+{% block content %}
+<div class="app-content lem-etq" data-lem-etiquetas>
+  <div class="container-fluid">
+
+    <div class="lem-etq-header">
+      <div>
+        <h1 class="lem-etq-title">Geração de Etiquetas</h1>
+        <p class="lem-etq-subtitle">Identificação dos materiais do Laboratório de Ensino de Matemática.</p>
+      </div>
+      <div class="lem-etq-actions">
+        <button type="button" class="lem-etq-btn lem-etq-btn--primary" data-etq-gerar disabled>
+          <i class="bi bi-tags" aria-hidden="true"></i> Gerar etiqueta
+        </button>
+        <button type="button" class="lem-etq-btn" data-etq-imprimir disabled>
+          <i class="bi bi-printer" aria-hidden="true"></i> Imprimir
+        </button>
+      </div>
+    </div>
+
+    <!-- Materiais do acervo -->
+    <section class="lem-etq-card">
+      <div class="lem-etq-card-head">
+        <div>
+          <h2 class="lem-etq-card-title">Materiais do acervo</h2>
+          <p class="lem-etq-card-sub" data-etq-contagem>0 material(is) selecionado(s)</p>
+        </div>
+        <button type="button" class="lem-etq-clear" data-etq-limpar disabled>
+          <i class="bi bi-x-lg" aria-hidden="true"></i> Limpar seleção
+        </button>
+      </div>
+
+      <div class="lem-etq-card-body">
+        <div class="lem-etq-toolbar">
+          <div class="lem-etq-search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" class="lem-etq-input" data-etq-busca
+                   placeholder="Pesquisar por nome, código ou conceito"
+                   aria-label="Pesquisar materiais">
+          </div>
+          <div class="lem-etq-filter">
+            <select class="lem-etq-select" data-etq-local aria-label="Filtrar por localização">
+              <option value="">Todas as localizações</option>
+              <option value="Estante A">Estante A</option>
+              <option value="Armário B">Armário B</option>
+              <option value="Prateleira C">Prateleira C</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="lem-etq-table-wrap">
+          <table class="lem-etq-table">
+            <thead>
+              <tr>
+                <th scope="col" class="lem-etq-col-check">
+                  <input type="checkbox" class="lem-etq-check" data-etq-todos aria-label="Selecionar todos os materiais">
+                </th>
+                <th scope="col">Material</th>
+                <th scope="col">Código automático</th>
+                <th scope="col">Localização</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-etq-linha data-busca="Sólidos geométricos (kit demonstrativo) LEM-GEO-0001 Geometria espacial"
+                  data-nome="Sólidos geométricos (kit demonstrativo)" data-codigo="LEM-GEO-0001" data-local="Estante A">
+                <td class="lem-etq-col-check"><input type="checkbox" class="lem-etq-check" data-etq-item aria-label="Selecionar Sólidos geométricos"></td>
+                <td><span class="lem-etq-name">Sólidos geométricos (kit demonstrativo)</span><span class="lem-etq-sub">Geometria espacial</span></td>
+                <td><span class="lem-etq-code">LEM-GEO-0001</span></td>
+                <td>Estante A</td>
+              </tr>
+              <tr data-etq-linha data-busca="Material dourado (kit demonstrativo) LEM-ALG-0002 Sistema de numeração decimal"
+                  data-nome="Material dourado (kit demonstrativo)" data-codigo="LEM-ALG-0002" data-local="Armário B">
+                <td class="lem-etq-col-check"><input type="checkbox" class="lem-etq-check" data-etq-item aria-label="Selecionar Material dourado"></td>
+                <td><span class="lem-etq-name">Material dourado (kit demonstrativo)</span><span class="lem-etq-sub">Sistema de numeração decimal</span></td>
+                <td><span class="lem-etq-code">LEM-ALG-0002</span></td>
+                <td>Armário B</td>
+              </tr>
+              <tr data-etq-linha data-busca="Discos de frações (kit demonstrativo) LEM-FRA-0003 Números racionais"
+                  data-nome="Discos de frações (kit demonstrativo)" data-codigo="LEM-FRA-0003" data-local="Prateleira C">
+                <td class="lem-etq-col-check"><input type="checkbox" class="lem-etq-check" data-etq-item aria-label="Selecionar Discos de frações"></td>
+                <td><span class="lem-etq-name">Discos de frações (kit demonstrativo)</span><span class="lem-etq-sub">Números racionais</span></td>
+                <td><span class="lem-etq-code">LEM-FRA-0003</span></td>
+                <td>Prateleira C</td>
+              </tr>
+              <tr data-etq-linha data-busca="Jogo de trilha matemática (demonstrativo) LEM-JOG-0004 Operações fundamentais"
+                  data-nome="Jogo de trilha matemática (demonstrativo)" data-codigo="LEM-JOG-0004" data-local="Armário B">
+                <td class="lem-etq-col-check"><input type="checkbox" class="lem-etq-check" data-etq-item aria-label="Selecionar Jogo de trilha matemática"></td>
+                <td><span class="lem-etq-name">Jogo de trilha matemática (demonstrativo)</span><span class="lem-etq-sub">Operações fundamentais</span></td>
+                <td><span class="lem-etq-code">LEM-JOG-0004</span></td>
+                <td>Armário B</td>
+              </tr>
+              <tr class="lem-etq-empty" data-etq-vazio hidden>
+                <td colspan="4">Nenhum material encontrado. Ajuste a busca ou o filtro.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pré-visualização -->
+    <section class="lem-etq-card lem-etq-print">
+      <div class="lem-etq-card-head">
+        <div>
+          <h2 class="lem-etq-card-title">Pré-visualização das etiquetas</h2>
+          <p class="lem-etq-card-sub" data-etq-previa-contagem>Nenhuma etiqueta gerada</p>
+        </div>
+      </div>
+      <div class="lem-etq-card-body">
+        <div class="lem-etq-placeholder" data-etq-placeholder>
+          <i class="bi bi-inbox" aria-hidden="true"></i>
+          <p>Nenhuma etiqueta gerada.</p>
+        </div>
+        <div class="lem-etq-grid" data-etq-previa hidden></div>
+      </div>
+    </section>
+
+  </div>
+</div>
+{% endblock %}

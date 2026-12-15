@@ -1,0 +1,471 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title> Administração | LEM/SPP </title>
+    {% include "partials/_favicon.html" %}
+
+    <!--início::Tags Meta de Acessibilidade-->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#007bff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
+    <!--end::Accessibility Meta Tags-->
+
+    
+    <!--begin::Primary Meta Tags-->
+    <meta name="title" content="LEM/SPP | Administração" />
+    <meta name="author" content="LEM/SPP - IFRN Campus São Paulo do Potengi" />
+    <meta
+        name="description"
+        content="Plataforma de gerenciamento do Laboratório de Ensino de Matemática do IFRN Campus São Paulo do Potengi, destinada à organização de materiais pedagógicos, usuários e recursos educacionais."
+    />
+    <meta
+        name="keywords"
+        content="LEM/SPP, Laboratório de Ensino de Matemática, IFRN, Campus São Paulo do Potengi, Matemática, educação, materiais pedagógicos, recursos educacionais"
+    />
+    <!--end::Primary Meta Tags-->
+
+
+    <!--begin::Accessibility Features-->
+    <!-- Skip links will be dynamically added by accessibility.js -->
+    <meta name="supported-color-schemes" content="light dark" />
+
+    <!--Fonte Montsserrat-->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
+  
+
+    <!--begin::Plugin de Terceiros (OverlayScrollbars)-->    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css"
+      crossorigin="anonymous"
+    />
+
+    <!--(Bootstrap Icons)-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+      crossorigin="anonymous"
+    />
+
+    <!--begin::Plugin Obrigatório (AdminLTE)-->
+    <link rel="stylesheet" href="{% static 'dashboard/css/admin.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/painel.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/usuarios.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/materiais.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/etiquetas.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/escolas.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/formularios.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/visualizar-material.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/visualizar-usuario.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/css/faq.css' %}" />
+
+    <link rel="stylesheet" href="{% static 'dashboard/css/busca-nav.css' %}" />
+
+    <!-- apexcharts -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.css"
+      integrity="sha256-4MX+61mt9NVvvuPjUWdUdyfZfxSB1/Rf9WtqRHgG5S0="
+      crossorigin="anonymous"
+    />
+  </head>
+
+  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary"
+      data-url-dashboard="{% url 'dashboard:index' %}"
+      data-url-login="{% url 'usuarios:login' %}">
+
+  <!-- Mensagens do Django: carregadas por AJAX (buscarMensagens) depois de cada ação -->
+  <div id="div-mensagens">
+    {% include 'partials/_messages.html' %}
+  </div>
+    <!--begin::Envoltório do Aplicativo-->
+    <div class="app-wrapper">
+      <!--begin::Header-->
+      <nav class="app-header navbar navbar-expand bg-body">
+        <!--begin::Container-->
+        <div class="container-fluid">
+
+          <!-- Barra de navegação links-->
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                data-lte-toggle="sidebar"
+                href="#"
+                role="button"
+                aria-label="Toggle sidebar"
+              >
+                <i class="bi bi-list"></i>
+              </a>
+            </li>
+          </ul>
+
+          <!--Busca na nav-->
+          <form
+            class="navbar-search lem-busca ms-3"
+            id="lem-busca"
+            role="search"
+          >
+            <label for="navbar-search-input" class="visually-hidden">Buscar funcionalidade</label>
+            <div class="navbar-search-field">
+              <input
+                type="search"
+                id="navbar-search-input"
+                name="q"
+                class="form-control"
+                placeholder="Buscar funcionalidade…"
+                autocomplete="off"
+                role="combobox"
+                aria-controls="lem-busca-lista"
+                aria-expanded="false"
+                aria-autocomplete="list"
+              />
+              <button class="navbar-search-submit" type="submit" aria-label="Buscar">
+                <i class="bi bi-search" aria-hidden="true"></i>
+              </button>
+            </div>
+            <ul class="lem-busca__lista" id="lem-busca-lista" role="listbox" aria-label="Funcionalidades" hidden></ul>
+          </form>
+
+                    <!-- Ações do lado direito do cabeçalho -->
+          <ul class="navbar-nav ms-auto align-items-center gap-1">
+
+            <li class="nav-item d-md-none">
+              <button type="button" class="nav-link" id="lem-busca-abrir" aria-label="Abrir busca">
+                <i class="bi bi-search" aria-hidden="true"></i>
+              </button>
+            </li>
+
+                        <!--Notificações (visual apenas, sem funcionalidade por enquanto)-->
+            <li class="nav-item ms-auto me-1">
+              <button type="button" class="lem-notif" aria-label="Notificações" title="Notificações">
+                <i class="bi bi-bell" aria-hidden="true"></i>
+              </button>
+            </li>
+
+            <!-- Menu do perfil -->
+            <li class="nav-item dropdown lem-perfil">
+              <button type="button" class="lem-perfil__toggle" data-bs-toggle="dropdown"
+                      data-bs-offset="0,10" aria-expanded="false" aria-label="Abrir menu do perfil">
+                <span class="lem-avatar">
+                  <span>{{ user.nome_exibicao|slice:":1"|upper }}</span>
+                  {% if user.foto %}<img src="{{ user.foto.url }}" alt="" onerror="this.remove()">{% endif %}
+                </span>
+                <span class="lem-perfil__nome d-none d-md-inline">{{ user.nome_exibicao }}</span>
+                <i class="bi bi-chevron-down lem-perfil__seta" aria-hidden="true"></i>
+              </button>
+
+              <div class="dropdown-menu dropdown-menu-end lem-perfil__menu">
+
+                <div class="lem-perfil__cab">
+                  <span class="lem-avatar lem-avatar--g">
+                    <span>{{ user.nome_exibicao|slice:":1"|upper }}</span>
+                    {% if user.foto %}<img src="{{ user.foto.url }}" alt="" onerror="this.remove()">{% endif %}
+                  </span>
+                  <div class="lem-perfil__id">
+                    <strong>{{ user.nome_completo|default:user.nome_exibicao }}</strong>
+                    <small>{{ user.email }}</small>
+                    <span class="lem-perfil__desde">Membro desde {{ user.date_joined|date:"d/m/Y" }}</span>
+                  </div>
+                </div>
+
+                <div class="dropdown-divider"></div>
+
+                <a class="dropdown-item" href="{% url 'website:index' %}">
+                  <i class="bi bi-house-door" aria-hidden="true"></i> Ir para o site
+                </a>
+
+                <form method="POST" action="{% url 'usuarios:logout' %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{% url 'usuarios:login' %}">
+                  <button type="submit" class="dropdown-item">
+                    <i class="bi bi-arrow-left-right" aria-hidden="true"></i> Trocar de conta
+                  </button>
+                </form>
+
+                <div class="dropdown-divider"></div>
+
+                <form method="POST" action="{% url 'usuarios:logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item lem-perfil__sair">
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair da conta
+                  </button>
+                </form>
+
+              </div>
+            </li>
+            <!--Fim do Menu suspenso do usuário-->
+          </ul>
+          <!--fim do links da nav-->
+        </div>
+        <!--Fim do perfil do usuário-->
+      </nav>
+      <!-- fim do header-->
+
+            <!-- barra lateral -->
+      <aside class="app-sidebar lem-sb shadow" data-bs-theme="dark">
+
+        <!--logo da barra lateral-->
+        <div class="sidebar-brand">
+          <a href="{% url 'website:index' %}" class="brand-link">
+            <img src="{% static 'assets/img/logo_principal.png' %}"
+                 alt="LEM IFSPP" class="brand-image" />
+            <span class="brand-text">Administrador</span>
+          </a>
+        </div>
+
+        <!--pesquisa da barra lateral-->
+        <div class="sidebar-search" role="search">
+          <label for="sidebar-search-input" class="visually-hidden">Busca menu</label>
+          <input type="search" id="sidebar-search-input" class="form-control form-control-sm"
+                 placeholder="Pesquisar menu…" autocomplete="off"
+                 data-lte-toggle="sidebar-search" data-lte-target="#navigation" />
+          <p class="fs-7 text-secondary mt-2 mb-0" data-lte-search-empty role="status" hidden>
+            Nenhuma página encontrada.
+          </p>
+        </div>
+
+        <!-- Container da Barra Lateral -->
+        <div class="sidebar-wrapper">
+          <nav class="mt-2" aria-label="Menu principal">
+            <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false" id="navigation">
+
+              <li class="nav-header">Principal</li>
+              <li class="nav-item"><a href="#" class="nav-link" data-page="dashboard"><i class="nav-icon bi bi-grid-1x2-fill"></i><p>Dashboard</p></a></li>
+              <li class="nav-item"><a href="#" class="nav-link" data-page="solicitacoes"><i class="nav-icon bi bi-inbox"></i><p>Solicitações</p></a></li>
+              <li class="nav-item"><a href="#" class="nav-link" data-page="emprestimos"><i class="nav-icon bi bi-arrow-left-right"></i><p>Empréstimos</p></a></li>
+              <li class="nav-item"><a href="#" class="nav-link" data-page="visitas"><i class="nav-icon bi bi-calendar-event"></i><p>Visitas</p></a></li>
+
+              <li class="nav-header">Acervo</li>
+              <li class="nav-item"><a href="#" class="nav-link" data-page="materiais"><i class="nav-icon bi bi-box-seam"></i><p>Materiais</p></a></li>
+              <li class="nav-item"><a href="#" class="nav-link" data-page="etiquetas"><i class="nav-icon bi bi-tags"></i><p>Etiquetas</p></a></li>
+              <li class="nav-item"><a href="#" class="nav-link" data-page="localizacao"><i class="nav-icon bi bi-geo-alt"></i><p>Localização</p></a></li>
+
+              <li class="nav-header">Gestão</li>
+              <li class="nav-item"><a href="#" class="nav-link" data-page="usuarios"><i class="nav-icon bi bi-people"></i><p>Usuários</p></a></li>
+              <li class="nav-item"><a href="#" class="nav-link" data-page="escolas"><i class="nav-icon bi bi-building"></i><p>Escolas</p></a></li>
+
+              <li class="nav-header">Conteúdo do laboratório</li>
+              <li class="nav-item"><a href="#" class="nav-link" data-page="Informações do Laboratório"><i class="nav-icon bi bi-info-circle"></i><p>Informações do laboratório</p></a></li>
+              <li class="nav-item"><a href="#" class="nav-link" data-page="Horários de funcionamento"><i class="nav-icon bi bi-clock"></i><p>Horários de funcionamento</p></a></li>
+              <li class="nav-item"><a href="#" class="nav-link" data-page="perguntas"><i class="nav-icon bi bi-question-circle"></i><p>Perguntas frequentes</p></a></li>
+              
+            </ul>
+          </nav>
+        </div>
+        <!--end::Sidebar Wrapper-->
+
+        <!-- Rodapé da barra lateral -->
+        <div class="lem-side-footer">
+          <form method="POST" action="{% url 'usuarios:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="lem-sair">
+              <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+              <span>Sair da conta</span>
+            </button>
+          </form>
+        </div>
+      </aside>
+      <!--end::Sidebar-->
+
+      
+      <!--begin::App Main-->
+      <main class="app-main" id="conteudoPrincipal">
+        <!--begin::App Content Header-->
+          <div id="lem-dash" class="p-3">
+    
+            <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+              <defs>
+                <symbol id="lem-i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></symbol>
+                <symbol id="lem-i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/></symbol>
+                <symbol id="lem-i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+                <symbol id="lem-i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+                <symbol id="lem-i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+                <symbol id="lem-i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></symbol>
+                <symbol id="lem-i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+              </defs>
+            </svg>
+
+            <div class="d-grid g4">
+              <div class="card stat"><div class="tile"><svg><use href="#lem-i-box"/></svg></div><div><div class="lb">Materiais cadastrados</div><div class="nm">248</div></div></div>
+              <div class="card stat"><div class="tile"><svg><use href="#lem-i-swap"/></svg></div><div><div class="lb">Empréstimos ativos</div><div class="nm">17</div></div></div>
+              <div class="card stat"><div class="tile"><svg><use href="#lem-i-doc"/></svg></div><div><div class="lb">Solicitações pendentes</div><div class="nm">6</div></div></div>
+              <div class="card stat"><div class="tile"><svg><use href="#lem-i-cal"/></svg></div><div><div class="lb">Visitas agendadas</div><div class="nm">4</div></div></div>
+            </div>
+
+            <div class="card d-grid" style="gap:0">
+              <div class="c-h"><h3>Resumo mensal de empréstimos</h3></div>
+              <div class="c-b">
+                <div class="d-grid g-rep" style="margin:0">
+                  <div>
+                    <p class="ctitle">Empréstimos e devoluções por mês</p>
+                    <div id="lem-chart-emprestimos" style="min-height:250px"></div>
+                  </div>
+                  <div>
+                    <p class="ctitle">Materiais por categoria</p>
+                    
+                      <div class="pg">
+                        <div class="row"><span>Jogos matemáticos</span><span><b>64</b>/80</span></div>
+                        <div class="bar"><i style="width:80%;background:#0b6e6a"></i></div>
+                      </div>
+                    
+                      <div class="pg">
+                        <div class="row"><span>Material dourado</span><span><b>48</b>/60</span></div>
+                        <div class="bar"><i style="width:80%;background:#14394f"></i></div>
+                      </div>
+                    
+                      <div class="pg">
+                        <div class="row"><span>Geometria</span><span><b>52</b>/70</span></div>
+                        <div class="bar"><i style="width:74%;background:#3f8f8a"></i></div>
+                      </div>
+                    
+                      <div class="pg">
+                        <div class="row"><span>Sólidos geométricos</span><span><b>36</b>/50</span></div>
+                        <div class="bar"><i style="width:72%;background:#7aa5a8"></i></div>
+                      </div>
+                    
+                      <div class="pg">
+                        <div class="row"><span>Calculadoras e réguas</span><span><b>28</b>/40</span></div>
+                        <div class="bar"><i style="width:70%;background:#9aa8ae"></i></div>
+                      </div>
+                    
+                  </div>
+                </div>
+              </div>
+              <div class="foot">
+                <div><b>42</b><span>Empréstimos no mês</span></div>
+                <div><b>35</b><span>Devoluções</span></div>
+                <div><b style="color:var(--coral)">3</b><span>Em atraso</span></div>
+                <div><b style="color:var(--teal-d)">92%</b><span>Devolvidos no prazo</span></div>
+              </div>
+            </div>
+
+            <div class="d-grid g-main">
+              <div class="card">
+                <div class="c-h"><h3>Solicitações recentes</h3><span class="tag b-pendente">6 pendentes</span></div>
+                <div class="tw">
+                  <table>
+                    <thead><tr><th>Solicitante</th><th>Material</th><th>Data</th><th>Situação</th></tr></thead>
+                    <tbody>
+                      
+                        <tr><td>Prof. Marcos Lima</td><td>Material dourado</td><td>17/11</td><td><span class="tag b-pendente">Pendente</span></td></tr>
+                      
+                        <tr><td>Ana Beatriz</td><td>Tangram</td><td>16/11</td><td><span class="tag b-aprovada">Aprovada</span></td></tr>
+                      
+                        <tr><td>Profª Carla Souza</td><td>Sólidos geométricos</td><td>15/11</td><td><span class="tag b-pendente">Pendente</span></td></tr>
+                      
+                        <tr><td>João Pedro</td><td>Escala Cuisenaire</td><td>14/11</td><td><span class="tag b-recusada">Recusada</span></td></tr>
+                      
+                        <tr><td>Prof. Renato Dias</td><td>Geoplano</td><td>13/11</td><td><span class="tag b-aprovada">Aprovada</span></td></tr>
+                      
+                    </tbody>
+                  </table>
+                </div>
+                <div class="c-f"><a href="#" class="pill-link" data-lem-tab="solicitacoes">Ver todas as solicitações</a></div>
+              </div>
+
+              <div class="card">
+                <div class="c-h"><h3>Próximas visitas</h3><span class="tag b-info">12 escolas atendidas</span></div>
+                <div style="padding-top:6px">
+                  
+                    <div class="vis"><div><b>E.M. Presidente Kennedy</b><small>20/11/2026</small></div><span class="tag b-info">32 alunos</span></div>
+                  
+                    <div class="vis"><div><b>Escola Est. Dom Bosco</b><small>25/11/2026</small></div><span class="tag b-info">28 alunos</span></div>
+                  
+                    <div class="vis"><div><b>E.M. Santos Dumont</b><small>27/11/2026</small></div><span class="tag b-info">35 alunos</span></div>
+                  
+                    <div class="vis"><div><b>CE Monteiro Lobato</b><small>02/12/2026</small></div><span class="tag b-info">24 alunos</span></div>
+                  
+                </div>
+                <div class="c-f"><a href="#" class="pill-link" data-lem-tab="visitas">Ver todas as visitas</a></div>
+              </div>
+
+              <div class="side">
+                <div class="box bx1"><svg><use href="#lem-i-check"/></svg><div><div class="lb">Materiais disponíveis</div><div class="nm">231</div></div></div>
+                <div class="box bx2"><svg><use href="#lem-i-out"/></svg><div><div class="lb">Materiais emprestados</div><div class="nm">17</div></div></div>
+                <div class="box bx3"><svg><use href="#lem-i-alert"/></svg><div><div class="lb">Devoluções em atraso</div><div class="nm">3</div></div></div>
+              </div>
+            </div>
+
+            <script id="lem-dash-grafico" type="application/json">{"meses": ["Jun", "Jul", "Ago", "Set", "Out", "Nov"], "emprestimos": [28, 35, 31, 44, 39, 42], "devolucoes": [25, 31, 30, 40, 36, 35]}</script>
+          </div>
+      </main>
+      <!--end::App Main-->
+
+      <!--begin::Footer-->
+      <footer class="app-footer lem-footer">
+        <div class="lem-footer__marca">
+          <img src="{% static 'assets/img/logo_principal.png' %}"
+               alt="LEM - Laboratório de Ensino de Matemática"
+               class="lem-footer__logo">
+          <div>
+            <strong class="lem-footer__nome">Laboratório de Ensino de Matemática</strong>
+            <span class="lem-footer__campus">IFRN · Campus São Paulo do Potengi</span>
+          </div>
+        </div>
+
+        <p class="lem-footer__copy">
+          &copy; {% now "Y" %} LEM/SPP – Laboratório de Ensino de Matemática do IFRN-SPP. Todos os direitos reservados.
+        </p>
+
+        <a href="{% url 'website:index' %}" class="lem-footer__link">
+          <i class="bi bi-house-door" aria-hidden="true"></i>
+          Ir para a página inicial
+        </a>
+      </footer>
+      <!--end::Footer-->
+
+    </div>
+    <!--end::App Wrapper-->
+    <!--begin::Script-->
+    <!--begin::Third Party Plugin(OverlayScrollbars)-->
+
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js"
+    crossorigin="anonymous"
+  ></script>
+  <!--end::Third Party Plugin(OverlayScrollbars)--><!--begin::Required Plugin(popperjs for Bootstrap 5)-->
+  <script
+    src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+    crossorigin="anonymous"
+  ></script>
+  <!--end::Required Plugin(popperjs for Bootstrap 5)--><!--begin::Required Plugin(Bootstrap 5)-->
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js"
+    crossorigin="anonymous"
+  ></script>
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.min.js" crossorigin="anonymous"></script>
+ 
+  <!-- Modal único, usado por todas as telas. O conteúdo é carregado via AJAX. -->
+  <div class="modal fade" id="modal" tabindex="-1" aria-labelledby="modal-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modal-titulo"></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // URLs usadas pelo JavaScript estático (arquivos .js não passam pelo Django)
+    const mensagensUrl = "{% url 'dashboard:ajax-mensagens' %}";
+  </script>
+  <script src="{% static 'dashboard/js/index.js' %}"></script>
+  <script src="{% static 'dashboard/js/scripts.js' %}"></script>
+  <script src="{% static 'dashboard/js/busca-nav.js' %}"></script>
+
+
+
+    <!--end::Script-->
+  </body>
+  <!--end::Body-->
+</html>

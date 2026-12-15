@@ -1,0 +1,356 @@
+{% if not parte %}
+<div class="app-content lem-usr" data-lem-usuarios>
+  <div class="container-fluid">
+
+    <div class="lem-usr-header">
+      <div>
+        <h1 class="lem-usr-title">Usuários</h1>
+        <p class="lem-usr-subtitle">Consulte, cadastre e mantenha os perfis dos usuários da plataforma.</p>
+      </div>
+      <div class="lem-usr-actions">
+        <button type="button"
+                class="lem-usr-btn lem-usr-btn--primary"
+                data-acao="novo-usuario">
+            <i class="bi bi-person-plus" aria-hidden="true"></i>
+            Novo usuário
+        </button>
+      </div>
+    </div>
+
+    <div class="lem-usr-card">
+
+      <div class="lem-usr-toolbar filtros-tabela" data-alvo="#tabela-usuarios">
+        <div class="lem-usr-search">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" name="q" class="lem-usr-input" data-usr-busca
+                 placeholder="Pesquisar por nome, CPF, e-mail ou escola"
+                 aria-label="Pesquisar usuários">
+        </div>
+
+        <div class="lem-usr-filter">
+          <select class="lem-usr-select" name="situacao" data-usr-situacao aria-label="Filtrar por situação">
+            <option value="">Todas as situações</option>
+            <option value="ativo">Ativo</option>
+            <option value="inativo">Inativo</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tabela: recarregada por AJAX a partir de data-url -->
+      <div id="tabela-usuarios" data-tabela data-url="{% url 'dashboard:ajax-tabela-usuarios' %}">
+{% endif %}
+
+{# ---------- Tabela + paginação ---------- #}
+{% if not parte or parte == 'tabela' %}
+<div class="lem-usr-table-wrap">
+  <table class="lem-usr-table">
+    <thead>
+      <tr>
+        <th scope="col">Usuário</th>
+        <th scope="col">CPF</th>
+        <th scope="col">E-mail</th>
+        <th scope="col">Escola</th>
+        <th scope="col">Cidade</th>
+        <th scope="col">Situação</th>
+        <th scope="col">Ações</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for u in usuarios %}
+        <tr>
+          <td>
+            <div class="lem-usr-user">
+              <div class="lem-usr-avatar">
+                {% if u.foto %}
+                  <img src="{{ u.foto.url }}" alt="Foto de {{ u.nome_completo }}" class="lem-usr-avatar-img">
+                {% else %}
+                  {{ u.iniciais }}
+                {% endif %}
+              </div>
+              <div>
+                <span class="lem-usr-user-name">{{ u.nome_completo }}</span>
+                <span class="lem-usr-sub">{% if u.is_admin %}Administrador{% else %}Professor{% endif %}</span>
+              </div>
+            </div>
+          </td>
+
+          <td class="lem-usr-nowrap">{{ u.cpf }}</td>
+          <td>{{ u.email }}</td>
+
+          <td>
+            {% for instituicao in u.vinculos_profissionais.all %}
+              {{ instituicao.nome }}{% if not forloop.last %}, {% endif %}
+            {% empty %}
+              —
+            {% endfor %}
+          </td>
+
+          <td>
+            {% for instituicao in u.vinculos_profissionais.all %}
+              {{ instituicao.cidade_escola|default:"Não informado" }}{% if not forloop.last %}, {% endif %}
+            {% empty %}
+              —
+            {% endfor %}
+          </td>
+
+          <td>
+            {% if u.ativo %}
+              <span class="lem-usr-badge lem-usr-badge--ativo">Ativo</span>
+            {% else %}
+              <span class="lem-usr-badge lem-usr-badge--inativo">Inativo</span>
+            {% endif %}
+          </td>
+
+          <td>
+            <!-- Visualizar (abre no modal) -->
+            <button type="button" class="lem-usr-icon-btn btn-modal"
+                    data-url="{% url 'dashboard:usuario-detalhar' u.id %}"
+                    data-titulo="Dados do usuário" data-tamanho="lg"
+                    title="Visualizar usuário" aria-label="Visualizar {{ u.nome_completo }}">
+              <i class="bi bi-eye" aria-hidden="true"></i>
+            </button>
+
+            <!-- Excluir (confirmação no modal) -->
+            <button type="button" class="lem-usr-icon-btn lem-usr-icon-btn--danger btn-modal"
+                    data-url="{% url 'dashboard:usuario-remover' u.id %}"
+                    data-titulo="Excluir usuário"
+                    title="Excluir" aria-label="Excluir {{ u.nome_completo }}">
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </button>
+          </td>
+        </tr>
+      {% empty %}
+        <tr class="lem-usr-empty">
+          <td colspan="7">Nenhum usuário encontrado.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="lem-usr-footer">
+  <span>
+    {{ usuarios.paginator.count }} registro{{ usuarios.paginator.count|pluralize }} — página {{ usuarios.number }} de {{ usuarios.paginator.num_pages }}
+  </span>
+
+  <div class="lem-usr-pager">
+    {% if usuarios.has_previous %}
+      <button type="button" class="lem-usr-page-btn pagina-ajax"
+              data-url="{% url 'dashboard:ajax-tabela-usuarios' %}?{{ query }}pagina={{ usuarios.previous_page_number }}">Anterior</button>
+    {% else %}
+      <button type="button" class="lem-usr-page-btn" disabled>Anterior</button>
+    {% endif %}
+
+    {% if usuarios.has_next %}
+      <button type="button" class="lem-usr-page-btn pagina-ajax"
+              data-url="{% url 'dashboard:ajax-tabela-usuarios' %}?{{ query }}pagina={{ usuarios.next_page_number }}">Próxima</button>
+    {% else %}
+      <button type="button" class="lem-usr-page-btn" disabled>Próxima</button>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if not parte %}
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{# ---------- Conteúdo do modal ---------- #}
+{% if parte == 'detalhar' %}
+<div class="lem-view-user">
+
+   
+    <!-- Cartão principal -->
+    <div class="lem-view-card">
+
+        <!-- Perfil -->
+        <div class="lem-profile">
+
+            {% if usuario.foto %}
+                <img src="{{ usuario.foto.url }}"
+                     alt="Foto de {{ usuario.nome_completo }}"
+                     class="lem-view-photo lem-profile-photo">
+            {% else %}
+                <div class="lem-profile-initials">
+                    {{ usuario.iniciais }}
+                </div>
+            {% endif %}
+
+            <div>
+                <h4>{{ usuario.nome_completo }}</h4>
+
+                <p>{{ usuario.vinculo_profissional|default:"Vínculo não informado" }}</p>
+
+                {% if usuario.ativo %}
+                    <span class="lem-status active">Ativo</span>
+                {% else %}
+                    <span class="lem-status inactive">Inativo</span>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <!-- Informações pessoais -->
+        <div class="lem-section">
+
+            <h5 class="lem-section-title">
+                <i class="bi bi-person"></i>
+                Informações pessoais
+            </h5>
+
+            <div class="lem-info-grid">
+
+                <div class="lem-info-item">
+                    <label>Nome completo</label>
+                    <span>{{ usuario.nome_completo|default:"Não informado" }}</span>
+                </div>
+
+                <div class="lem-info-item">
+                    <label>Apelido</label>
+                    <span>{{ usuario.apelido|default:"Não informado" }}</span>
+                </div>
+
+                <div class="lem-info-item">
+                    <label>CPF</label>
+                    <span>{{ usuario.cpf|default:"Não informado" }}</span>
+                </div>
+
+                <div class="lem-info-item">
+                    <label>Data de nascimento</label>
+                    <span>{{ usuario.data_nascimento|date:"d/m/Y"|default:"Não informado" }}</span>
+                </div>
+
+                <div class="lem-info-item">
+                    <label>E-mail</label>
+                    <span>{{ usuario.email|default:"Não informado" }}</span>
+                </div>
+
+                <div class="lem-info-item">
+                    <label>Telefone</label>
+                    <span>{{ usuario.telefone|default:"Não informado" }}</span>
+                </div>
+
+                <div class="lem-info-item">
+                    <label>Cidade de residência</label>
+                    <span>{{ usuario.cidade_residencia|default:"Não informado" }}</span>
+                </div>
+
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- Informações profissionais -->
+        <div class="lem-section">
+
+            <h5 class="lem-section-title">
+                <i class="bi bi-mortarboard"></i>
+                Informações profissionais
+            </h5>
+
+            <div class="lem-info-grid">
+
+                <div class="lem-info-item">
+                    <label>Vínculo profissional</label>
+                    <span>{{ usuario.vinculo_profissional|default:"Não informado" }}</span>
+                </div>
+
+                <div class="lem-info-item">
+                    <label>Cidade da escola</label>
+                    <span>{{ usuario.cidade_escola|default:"Não informado" }}</span>
+                </div>
+
+                <div class="lem-info-item">
+                    <label>Declaração da escola</label>
+
+                    {% if usuario.declaracao_escola %}
+                        <span>
+                            <a href="{{ usuario.declaracao_escola.url }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                <i class="bi bi-file-earmark-pdf"></i>
+                                Visualizar documento
+                            </a>
+                        </span>
+                    {% else %}
+                        <span>Não anexada</span>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- Informações da conta -->
+        <div class="lem-section">
+
+            <h5 class="lem-section-title">
+                <i class="bi bi-shield-check"></i>
+                Informações da conta
+            </h5>
+
+            <div class="lem-info-grid">
+
+                <div class="lem-info-item">
+                    <label>Nome de usuário</label>
+                    <span>{{ usuario.username|default:"Não informado" }}</span>
+                </div>
+
+                <div class="lem-info-item">
+                    <label>Data de cadastro</label>
+                    <span>{{ usuario.data_cadastro|date:"d/m/Y H:i"|default:"Não informada" }}</span>
+                </div>
+
+                <div class="lem-info-item">
+                    <label>Tipo de acesso</label>
+                    <span>
+                        {% if usuario.is_admin %}
+                            Administrador
+                        {% else %}
+                            Usuário
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="lem-info-item">
+                    <label>Situação</label>
+                    <span>
+                        {% if usuario.ativo %}
+                            Ativo
+                        {% else %}
+                            Inativo
+                        {% endif %}
+                    </span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Botões -->
+        <div class="lem-view-actions">
+            <button type="button" class="lem-btn-back-bottom" data-bs-dismiss="modal">
+                <i class="bi bi-x-lg"></i>
+                Fechar
+            </button>
+        </div>
+
+    </div>
+
+</div>
+{% elif parte == 'remover' %}
+<form method="post" class="form-modal" action="{% url 'dashboard:usuario-remover' usuario.id %}">
+  {% csrf_token %}
+  <p>Tem certeza que deseja excluir <strong>{{ usuario.nome_completo }}</strong>? Esta ação não pode ser desfeita.</p>
+
+  <div class="d-flex justify-content-end gap-2">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+    <button type="submit" class="btn btn-danger">Excluir</button>
+  </div>
+</form>
+{% endif %}
